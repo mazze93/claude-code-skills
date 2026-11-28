@@ -1,0 +1,27 @@
+name: stratigraphic-crossroads checker
+on:
+  pull_request:
+    paths:
+      - 'skills/stratigraphic-crossroads/**'
+      - '.github/workflows/stratigraphic-crossroads-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stratigraphic-crossroads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Checker regression tests
+        working-directory: skills/stratigraphic-crossroads
+        run: python3 -m unittest discover -s tests -v
+      # The worked example is the skill's proof of shape: it must keep passing
+      # against the pinned chapter, with evidence checked.
+      - name: Worked example passes the checker
+        working-directory: skills/stratigraphic-crossroads
+        run: python3 scripts/check_crossroads.py examples/ch01-waystation.crossroads.md --chapter tests/fixtures/ch01-waystation.json
