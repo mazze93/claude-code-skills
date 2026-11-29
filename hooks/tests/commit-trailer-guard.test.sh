@@ -148,6 +148,11 @@ check DENY "$R" "git commit -m \"see -C HEAD\""
 check DENY "$R" "git commit -am \"uses -F msg-ok.txt\""
 check DENY "$R" "git commit --message=\"-C HEAD\""
 check silent "$R" "git commit --reuse-message=HEAD"
+# 5b an escaped quote inside the message must not end it (v1.1)
+check DENY "$R" "git commit -m \"a \\\" -C HEAD\""
+check DENY "$R" "git commit -m \"a \\\" -s b\""
+check DENY "$R" "git commit -m \"a \\\" -F msg-ok.txt\""
+check silent "$R" "git commit -m \"a \\\" b $SO\""
 # 6 backticks start a command
 check DENY "$R" "echo \`git commit -m unsigned\`"
 
