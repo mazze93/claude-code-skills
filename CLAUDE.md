@@ -106,7 +106,9 @@ get; fails toward asking; tests in `hooks/tests/rm-ask.test.sh`),
 message lacks `Signed-off-by: Mazze LeCzzare Frazer`; heredoc bodies and
 multi-line strings count as text unless fed to a shell; fails closed for
 commits only; tests in
-`hooks/tests/commit-trailer-guard.test.sh`) and
+`hooks/tests/commit-trailer-guard.test.sh`; adversarial probes for the PR #29
+Bugbot findings in `hooks/tests/commit-trailer-guard.bugbot-probes.sh`, run
+evidence in `hooks/tests/evidence/`) and
 `claude-md-drift-on-start.sh`:
 
 **`claude-md-drift-on-start.sh`** (SessionStart, matcher: startup) — runs `skills/claude-md-audit/scan.py` on the project being opened. Silent when clean. On findings, injects them as context plus a one-line `systemMessage`. Flags only, never rewrites. Fails loud: a missing scanner or dependency shows a message instead of skipping silently.
