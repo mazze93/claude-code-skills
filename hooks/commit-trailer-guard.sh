@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# commit-trailer-guard.sh v1 — PreToolUse on Bash. Denies a `git commit`
+# commit-trailer-guard.sh v1.1 — PreToolUse on Bash. Denies a `git commit`
 # whose message would land without mazze's name on it.
 #
 # Why: mazze's global CLAUDE.md requires every commit Claude writes to carry
@@ -83,16 +83,17 @@ GITOPTS='([[:space:]]+(-[cC][[:space:]]+[^[:space:]]+|--?[[:alnum:]-]+(=[^[:spac
 COMMIT_RE="${START}(env[[:space:]]+)?${ASSIGN}git${GITOPTS}[[:space:]]+commit([[:space:]]|\$|[;&|)])"
 printf '%s\n' "$y" | grep -Eq "$COMMIT_RE" || exit 0
 
-# Quoted strings stripped (per line), for flag scanning only.
-x="$(printf '%s\n' "$y" | sed -E -e 's/"[^"]*"/QSTR/g' -e "s/'[^']*'/QSTR/g")"
+# Quoted strings stripped (per line), for flag scanning only. \" inside "..." is stepped over.
+x="$(printf '%s\n' "$y" | sed -E -e 's/"([^"\\]|\\.)*"/QSTR/g' -e "s/'[^']*'/QSTR/g")"
 # Arguments after `commit` on the commit line.
 args="$(printf '%s\n' "$x" | grep -E 'git.*[[:space:]]commit([[:space:]]|$)' | head -1 \
   | sed -E 's/.*[[:space:]]commit([[:space:]]|$)/ /')"
 raw_args="$(printf '%s\n' "$y" | grep -E 'git.*[[:space:]]commit([[:space:]]|$)' | head -1 \
   | sed -E 's/.*[[:space:]]commit([[:space:]]|$)/ /')"
 # Message values are text, not flags: `-m "see -C HEAD"` must not read as -C.
+# Double-quoted values may hold \" escapes; the match steps over them.
 raw_args="$(printf '%s\n' "$raw_args" | sed -E \
-  "s/(^|[[:space:]])(-[[:alpha:]]*m|--message)(=|[[:space:]]+)?(\"[^\"]*\"|'[^']*'|[^[:space:]]+)/\\1/g")"
+  "s/(^|[[:space:]])(-[[:alpha:]]*m|--message)(=|[[:space:]]+)?(\"([^\"\\\\]|\\\\.)*\"|'[^']*'|[^[:space:]]+)/\\1/g")"
 has_msg=""; printf '%s\n' "$args" | grep -Eq '(^|[[:space:]])(-[[:alpha:]]*[mF]|--message|--file)([=[:space:]]|$)' && has_msg=yes
 
 unquote() { local v="$1"; v="${v#\"}"; v="${v%\"}"; v="${v#\'}"; v="${v%\'}"; printf '%s' "$v"; }
