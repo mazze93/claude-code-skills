@@ -170,6 +170,8 @@ earlier claim, in the conversation or in a note, was stale.
 - **Account-scoped Cloudflare tokens** fail `/user/tokens/verify` but pass
   `/accounts/{id}/tokens/verify`. A "dead" verdict from the user endpoint alone
   is not proof.
+- **Agent (PAT) sessions require `PROTON_PASS_AGENT_REASON`** for item reads and
+  writes. The script sets a default reason when it's unset; set your own to be specific.
 - **`pass-cli item view --field` prints the raw value to stdout.** Only ever
   run it with stdout captured by a program, never into a terminal.
   `--show-secrets` is refused in agent sessions; don't try to get around that.

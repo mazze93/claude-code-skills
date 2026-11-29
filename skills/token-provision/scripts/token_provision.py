@@ -61,7 +61,11 @@ def fail(msg: str, code: int = 1) -> int:
 # --- runners (patched in tests) ------------------------------------------------
 
 def run(argv: list, stdin: Optional[str] = None) -> subprocess.CompletedProcess:
-    return subprocess.run(argv, input=stdin, capture_output=True, text=True)
+    env = None
+    if argv and argv[0] == "pass-cli" and "PROTON_PASS_AGENT_REASON" not in os.environ:
+        # Agent (PAT) sessions refuse item reads without a stated reason.
+        env = {**os.environ, "PROTON_PASS_AGENT_REASON": f"token-provision: {' '.join(argv[1:3])}"}
+    return subprocess.run(argv, input=stdin, capture_output=True, text=True, env=env)
 
 
 def http_get(url: str, headers: dict) -> tuple:
