@@ -266,6 +266,13 @@
           "added": "2026-06-29T20:44:12-04:00"
         },
         {
+          "name": "token-provision",
+          "plugin": "workspace",
+          "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
+          "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
+          "added": null
+        },
+        {
           "name": "workspace-sync",
           "plugin": "workspace",
           "description": "Reconcile the ~/Projects workspace against WORKSPACE.md and GitHub \u2014 clone missing repos into their domains, report drift, add/move projects with map-and-territory discipline. Use when asked to \"sync the workspace\", \"clone my repos\", \"add a repo to the workspace\", or \"check workspace status\".",
@@ -300,6 +307,6 @@
   ],
   "totals": {
     "plugins": 6,
-    "skills": 30
+    "skills": 31
   }
 }
