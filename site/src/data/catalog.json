@@ -209,6 +209,23 @@
       ]
     },
     {
+      "name": "southern-cunning",
+      "description": "Instruments for Go South for Cunning and The Southern Cunning Field Almanac, starting with the Stratigraphic Crossroads story engine.",
+      "tier": "free",
+      "price": 0,
+      "tierLabel": "Open",
+      "checkout": null,
+      "skills": [
+        {
+          "name": "stratigraphic-crossroads",
+          "plugin": "southern-cunning",
+          "description": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine. Names four pressures (two cresting, two deferred), sources each one, and checks whether the bedrock holds, with chapter evidence and provenance for any folklore it names. Use when asked to \"run Ch. N through the Stratigraphic Crossroads\", \"map the pressures\", \"does the bedrock hold\", or to analyse or draft a chapter of the novel.",
+          "summary": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine.",
+          "added": "2026-11-28T17:47:07+00:00"
+        }
+      ]
+    },
+    {
       "name": "workspace",
       "description": "Fleet and repository operations across a multi-repo workspace: sync, audit, triage, ship.",
       "tier": "pro",
@@ -277,6 +294,13 @@
   ],
   "recent": [
     {
+      "name": "stratigraphic-crossroads",
+      "plugin": "southern-cunning",
+      "description": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine. Names four pressures (two cresting, two deferred), sources each one, and checks whether the bedrock holds, with chapter evidence and provenance for any folklore it names. Use when asked to \"run Ch. N through the Stratigraphic Crossroads\", \"map the pressures\", \"does the bedrock hold\", or to analyse or draft a chapter of the novel.",
+      "summary": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine.",
+      "added": "2026-11-28T17:47:07+00:00"
+    },
+    {
       "name": "test-evidence",
       "plugin": "rigor",
       "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
@@ -289,17 +313,10 @@
       "description": "Burden-of-proof gate on Claude contradicting the user's claims about their own experience or credit: what they did, found, built, said, lived through, or were credited for. Claude may not doubt, correct, or qualify such a claim unless an external artifact affirmatively says otherwise. Claude's own search coming up empty, its earlier statements, its memory, and its general knowledge are not evidence. Trigger before writing \"you didn't,\" \"there's no record,\" \"actually,\" or \"I couldn't find\" in response to a user's claim about themselves, and whenever Claude is about to repeat a doubt it raised earlier.",
       "summary": "Burden-of-proof gate on Claude contradicting the user's claims about their own experience or credit: what they did, found, built, said, lived through, or were credited for.",
       "added": "2026-11-08T04:38:32-05:00"
-    },
-    {
-      "name": "muster-triage",
-      "plugin": "rigor",
-      "description": "Classify stale or unmerged jj/git bookmarks by content (stable patch-id), not ahead-count or tip-tree diffs, then touchstone the class before any archive or delete. Use when ws muster reports stale unmerged tips, when consolidating branches into main, when a tip looks stranded but might already be on trunk, when retiring bookmarks to archive/* tags, or when the user says triage bookmarks, de-puzzle muster, retire to archives, or ask whether a branch is safe to abandon. Complements corroborate (what is this change) and touchstone (is this class claim true). Never auto-abandon; per-bookmark OK required.",
-      "summary": "Classify stale or unmerged jj/git bookmarks by content (stable patch-id), not ahead-count or tip-tree diffs, then touchstone the class before any archive or delete.",
-      "added": "2026-11-03T04:47:19-05:00"
     }
   ],
   "totals": {
-    "plugins": 6,
-    "skills": 30
+    "plugins": 7,
+    "skills": 31
   }
 }

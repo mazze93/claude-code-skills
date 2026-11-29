@@ -1,0 +1,10 @@
+{
+  "_generated": "by scripts/build_marketplace.py from skill-map.json \u2014 do not edit",
+  "name": "southern-cunning",
+  "description": "Instruments for Go South for Cunning and The Southern Cunning Field Almanac, starting with the Stratigraphic Crossroads story engine.",
+  "version": "0.2.0-ccfbcd91cb97f",
+  "author": {
+    "name": "Mazze LeCzzare Frazer",
+    "url": "https://mazzeleczzare.com"
+  }
+}

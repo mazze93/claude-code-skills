@@ -36,6 +36,11 @@
       "description": "Verification discipline: establish what a change is, challenge a claim that it is correct, and record the decision."
     },
     {
+      "name": "southern-cunning",
+      "source": "./plugins/southern-cunning",
+      "description": "Instruments for Go South for Cunning and The Southern Cunning Field Almanac, starting with the Stratigraphic Crossroads story engine."
+    },
+    {
       "name": "workspace",
       "source": "./plugins/workspace",
       "description": "Fleet and repository operations across a multi-repo workspace: sync, audit, triage, ship."

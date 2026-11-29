@@ -1,0 +1,46 @@
+{
+  "_comment": "Working answers the engine needs to run. Every key that settles an open question names it and is provisional until Mazze answers it in references/open-questions.md. Read by scripts/check_crossroads.py.",
+  "engine_version": "0.1.0",
+  "source": {
+    "repo": "mazze93/southern-cunning-field-almanac",
+    "commit": "605b9f5",
+    "spec": "docs/system/space-ops.md"
+  },
+  "bedrock": {
+    "statement": "The work is only worth doing if it keeps a door open for everybody it has gathered.",
+    "test": "does this keep a door open for everybody it has gathered, or does it convert a shared exit into a private instrument?",
+    "test_variants": [
+      "docs/system/space-ops.html: convert a shared door into a private instrument",
+      "README.md l.79: turn a shared door into a private weapon"
+    ],
+    "verdicts": ["Holds", "Fractures"],
+    "_settles": "OQ-1 (wording), OQ-9 (binary verdict); provisional"
+  },
+  "pressures": {
+    "cresting": 2,
+    "deferred": 2,
+    "unfilled_marker": "[none evidenced]",
+    "_settles": "OQ-3 (unfilled slot); provisional"
+  },
+  "source_categories": ["land", "history", "community", "contract", "personal attachment"],
+  "source_joiner": " + ",
+  "_source_categories_settle": "OQ-4 (more than one source per pressure allowed); provisional",
+  "provenance_statuses": {
+    "Tier 1": "error-free",
+    "Tier 2": "error-free",
+    "Tier 3": "error-free",
+    "Composite, inspired by": "error-free",
+    "Named, unresolved": "warn",
+    "_settles": "OQ-6 (composite as its own status), OQ-11 (unresolved citations); provisional"
+  },
+  "folklore_lexicon": {
+    "_comment": "Terms that, when the engine's own pressure or bedrock lines use them, must also appear in the Folklore surfaced section with provenance. Drawn from the design doc's materials index (l.271-292), entity taxonomy (l.229-246) and Ethics of Use (l.9-23). strict = error when uncovered, soft = warning (common words that are often just description).",
+    "strict": ["dime", "haint", "bottle tree", "blue glass bottle", "sweetgrass", "indigo", "ginseng", "goldenseal", "four-hole button", "horseshoe", "boo hag", "rider", "bargainer", "hoodoo", "conjure", "gullah", "geechee", "kongo", "seminole", "miccosukee", "loup-garou"],
+    "soft": ["salt", "rice", "beeswax", "red clay", "iron nail", "mosquito net", "spanish moss", "cypress knee"]
+  },
+  "instruction_phrases": {
+    "_comment": "The Almanac is not a spell book (README; Ethics of Use l.21). These phrases in the engine's own lines draw a warning.",
+    "warn": ["how to", "how-to", "recipe", "step-by-step", "instructions for"]
+  },
+  "stamp_prefix": "<!-- crossroads:"
+}
