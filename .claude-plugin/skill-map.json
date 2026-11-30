@@ -76,7 +76,8 @@
         "ship",
         "pr-triage",
         "git-forensics",
-        "preflight"
+        "preflight",
+        "token-provision"
       ],
       "tier": "pro",
       "checkout": null
