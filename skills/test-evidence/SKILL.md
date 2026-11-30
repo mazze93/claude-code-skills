@@ -8,7 +8,8 @@ description: >-
   documented contract; when a test is flaky; or when results must be reported to
   maintainers and recorded. Covers what to test and at which level, tests that
   lie, the bug-first rule with a mutation step, observation-count gates for
-  probes that record rather than assert, pinned and checksummed evidence runs,
+  probes that record rather than assert, positive controls before trusting a
+  clean result, pinned and checksummed evidence runs,
   gated upstream reporting, idempotent recording, and watching a PR to close-out.
   Delegates adversarial challenge of a claim to touchstone and "what is this
   change" to corroborate.
@@ -80,6 +81,11 @@ came from real `workerd`; none would have shown under a mocked SQL layer.
 | **Passes by coincidence** | Fixtures satisfy the right *and* the wrong implementation (ids `t1`,`t2` already sort in insertion order, so a bad tiebreak still passes) | Choose fixtures where the wrong answer differs from the right one |
 | **Fails by timeout, not assertion** | Bug only shows as "test timed out after 10s" | Assert the bad state directly; a hang is slow and ambiguous evidence |
 | **Observed nothing** | A probe that *records* behaviour "passed" with zero observations | Observation-count gate (below) |
+| **Empty equals empty** | A "same pid" / "same sha256" check passed because both sides were empty (the sha of nothing is `e3b0c442…`) | Assert each input is non-empty and well-formed before comparing |
+| **Pattern matches its own negation** | `grep truncat` counted llama.cpp's `truncated = 0` stats lines as truncation | Match the exact message; run the grep on a known-clean log and expect 0 |
+| **Threshold encodes one implementation** | "≥ 18,000 tokens arrived" failed a model whose tokenizer counted the same text as 17,688 | Judge by the system's own signal, or calibrate the threshold per implementation with a control |
+| **A cache shrinks the measurement** | `input_tokens` read 20,410 → 13 → 14 for identical requests: a prompt-cache hit counts only the uncached tail | Make every measured request unique |
+| **Setup blocked, result read anyway** | A hook blocked the `chmod` step; the run that followed compared two empty outputs and "passed" | Check the setup's postcondition, not its exit, before reading the result |
 
 ## Bug-first rule, with mutation
 
@@ -113,6 +119,17 @@ file, a setup step that silently failed. Declare the expected count per version
 and **fail the run** if it differs. Make the conditions it depends on explicit
 (e.g. vitest's workers pool drops console output unless run with
 `--silent=false --reporter=verbose`).
+
+## Positive control before a negative result
+
+"No truncation", "no leak", "no error logged" are only evidence if the check
+could have seen the thing. Before trusting a clean result, run the same check on
+an input built to trip it, and require that it trips: a prompt far over the
+limit must show truncation, a planted secret must hit the scanner, a known-bad
+line must match the grep. If the control does not trip, the check is blind for
+this input, and a clean result says nothing. Let the control's outcome pick the
+branch (log signal, capped count, or "this engine doesn't cut at this size")
+rather than assuming one.
 
 ## Probe the old edges of new validation
 

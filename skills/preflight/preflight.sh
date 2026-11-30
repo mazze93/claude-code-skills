@@ -445,6 +445,38 @@ else
   fi
 fi
 
+# ── 6. agent shell snapshot ──────────────────────────────────────────────────
+# Claude Code captures the login shell once per session into a snapshot and
+# replays it for every Bash call. A rc/profile edited after that capture does not
+# reach this session: a new PATH entry "works" in your terminal and is missing
+# here. The PATH it replays is the one inherited from the profile files
+# (~/.zprofile), not one built later by ~/.zshrc. Test -nt follows symlinks, so a
+# dotfile symlinked from a repo is compared by its target's mtime.
+hdr "agent shell snapshot"
+SNAP_DIR="$HOME/.claude/shell-snapshots"
+SNAP=""
+if [ -d "$SNAP_DIR" ]; then
+  # Newest snapshot = most likely this session's (others may be live too).
+  SNAP="$(ls -t "$SNAP_DIR"/snapshot-*.sh 2>/dev/null | head -1 || true)"
+fi
+if [ -z "$SNAP" ]; then
+  info "no shell snapshot found (not running under Claude Code?) — skipping"
+else
+  STALE=0
+  for rc in "$HOME/.zprofile" "$HOME/.zshrc" "$HOME/.zshenv" "$HOME/.bash_profile" "$HOME/.bashrc" "$HOME/.profile"; do
+    [ -e "$rc" ] || continue
+    if [ "$rc" -nt "$SNAP" ]; then
+      warn "${rc/#$HOME/~} changed after this session's shell snapshot"
+      STALE=$((STALE + 1))
+    fi
+  done
+  if [ "$STALE" -eq 0 ]; then
+    ok "shell snapshot is newer than every profile/rc file"
+  else
+    info "restart Claude Code to pick up the change; PATH edits belong in ~/.zprofile"
+  fi
+fi
+
 # ── summary ──────────────────────────────────────────────────────────────────
 printf '\n%s╰─ summary ──────────────────────────────────────────╯%s\n' "$B" "$Z"
 if [ "$ACTIONS" -eq 0 ]; then

@@ -35,7 +35,8 @@
         "frontend-design",
         "component-factory",
         "web-perf",
-        "run-mazze-leczzare-blog"
+        "run-mazze-leczzare-blog",
+        "measured-post"
       ],
       "tier": "free",
       "checkout": null
@@ -47,7 +48,8 @@
         "precise-coding-assistant",
         "local-swarm",
         "read-arxiv-paper",
-        "high-signal-engine"
+        "high-signal-engine",
+        "local-model-bench"
       ],
       "tier": "free",
       "checkout": null
