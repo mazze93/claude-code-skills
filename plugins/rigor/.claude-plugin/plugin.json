@@ -2,7 +2,7 @@
   "_generated": "by scripts/build_marketplace.py from skill-map.json \u2014 do not edit",
   "name": "rigor",
   "description": "Verification discipline: establish what a change is, challenge a claim that it is correct, and record the decision.",
-  "version": "0.2.0-cbf924e716b08",
+  "version": "0.2.0-cd399b32aa836",
   "author": {
     "name": "Mazze LeCzzare Frazer",
     "url": "https://mazzeleczzare.com"

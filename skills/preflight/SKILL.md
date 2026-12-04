@@ -1,6 +1,6 @@
 ---
 name: preflight
-description: Probe session environment readiness for committing, signing, or deploying — TTY, GPG/pinentry, ssh-agent, git remote↔auth match, and MCP connectivity. Reports an applied fix or an exact paste-into-your-own-terminal command for every failure. Use at the start of any session that will commit, sign, tag, push, or deploy, or when a commit/push fails for environment reasons.
+description: Probe session environment readiness for committing, signing, or deploying — TTY, GPG/pinentry, ssh-agent, git remote↔auth match, MCP connectivity, and whether the agent shell snapshot predates a profile edit. Reports an applied fix or an exact paste-into-your-own-terminal command for every failure. Use at the start of any session that will commit, sign, tag, push, or deploy, or when a commit/push fails for environment reasons.
 ---
 
 # /preflight
@@ -55,6 +55,7 @@ idempotent runtime fixes are applied.
 | `ssh -T git@github.com` | Does GitHub actually accept us? |
 | remote protocol ↔ auth | Does the remote's protocol match the auth we have? |
 | `claude mcp list` | Which MCP servers are actually connected? |
+| shell snapshot vs `~/.zprofile`, `~/.zshrc`, … | Was a profile edited after Claude Code captured this session's shell? (Its PATH change is invisible here until restart) |
 
 ## On loopback pinentry — deliberately not enabled
 

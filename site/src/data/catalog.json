@@ -89,6 +89,13 @@
           "added": "2026-07-30T03:34:59-04:00"
         },
         {
+          "name": "measured-post",
+          "plugin": "frontend",
+          "description": "Turn private, measured work (benchmark results, probe transcripts, scripts in a private repo) into a public blog post whose every number, chart and script traces back to committed evidence \u2014 a deterministic sanitized export, published script copies with checksums and marked redactions, charts generated from the dataset with tests that pin the plotted values, a prose-number audit, and a draft preview that never deploys. Use when writing up results, a benchmark, an investigation or a session for publication; when a post will cite numbers or ship code from a private repo; or when the user says \"write this up with the data\", \"chart it for the blog\", or \"publish the evidence\".",
+          "summary": "Turn private, measured work (benchmark results, probe transcripts, scripts in a private repo) into a public blog post whose every number, chart and script traces back to committed evidence \u2014 a determi",
+          "added": null
+        },
+        {
           "name": "run-mazze-leczzare-blog",
           "plugin": "frontend",
           "description": "Run, build, screenshot, or smoke-test mazze-leczzare-blog. Use when asked to start the dev server, verify a change works in the browser, take a screenshot of the site, or confirm a page renders correctly.",
@@ -125,6 +132,13 @@
           "description": "Operate as a high-signal research and execution engine for substantive work: research and synthesis across sources, technical and architecture decisions, tooling/CI/CD choices, security review and hardening, threat modeling, content strategy and SEO outlines, and any \"should I / which X / what's the best approach\" question. Enforces a Summary / Insights / Sources / Action answer shape, primary-source bias with cross-checking, an always-on security lens, a single committed recommendation instead of \"it depends\", and conversion of every answer into a reusable artifact (commands, configs, checklists, templates, scripts). Default stack when unstated: Astro + Cloudflare, local-first, security-aware. Use it whenever a question deserves a researched, opinionated, actionable answer \u2014 even if the user doesn't ask for structure. Do NOT use for casual chat, greetings, \"what can you do\", trivial one-fact lookups, or onboarding.",
           "summary": "Operate as a high-signal research and execution engine for substantive work: research and synthesis across sources, technical and architecture decisions, tooling/CI/CD choices, security review and har",
           "added": "2026-10-21T14:05:08-04:00"
+        },
+        {
+          "name": "local-model-bench",
+          "plugin": "lab",
+          "description": "Measure whether a local model (Ollama, llama.cpp, any Anthropic- or OpenAI-compatible local server) can actually serve as an agent backend such as Claude Code pointed at localhost \u2014 whether long prompts reach it whole, tool-call reliability at real prompt sizes, decode speed, and memory headroom \u2014 with a rerunnable harness instead of one-off probes. Use when choosing a default local model, when a local agent \"works\" but behaves as if it forgot its instructions, before trusting a benchmark's \"passed\" on a long-prompt test, when setting up a local model server's context length, or when the user asks \"which model can I run comfortably\".",
+          "summary": "Measure whether a local model (Ollama, llama.cpp, any Anthropic- or OpenAI-compatible local server) can actually serve as an agent backend such as Claude Code pointed at localhost \u2014 whether long promp",
+          "added": null
         },
         {
           "name": "local-swarm",
@@ -195,7 +209,7 @@
         {
           "name": "test-evidence",
           "plugin": "rigor",
-          "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
+          "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, positive controls before trusting a clean result, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
           "summary": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun.",
           "added": "2026-11-09T23:46:08-05:00"
         },
@@ -254,8 +268,8 @@
         {
           "name": "preflight",
           "plugin": "workspace",
-          "description": "Probe session environment readiness for committing, signing, or deploying \u2014 TTY, GPG/pinentry, ssh-agent, git remote\u2194auth match, and MCP connectivity. Reports an applied fix or an exact paste-into-your-own-terminal command for every failure. Use at the start of any session that will commit, sign, tag, push, or deploy, or when a commit/push fails for environment reasons.",
-          "summary": "Probe session environment readiness for committing, signing, or deploying \u2014 TTY, GPG/pinentry, ssh-agent, git remote\u2194auth match, and MCP connectivity.",
+          "description": "Probe session environment readiness for committing, signing, or deploying \u2014 TTY, GPG/pinentry, ssh-agent, git remote\u2194auth match, MCP connectivity, and whether the agent shell snapshot predates a profile edit. Reports an applied fix or an exact paste-into-your-own-terminal command for every failure. Use at the start of any session that will commit, sign, tag, push, or deploy, or when a commit/push fails for environment reasons.",
+          "summary": "Probe session environment readiness for committing, signing, or deploying \u2014 TTY, GPG/pinentry, ssh-agent, git remote\u2194auth match, MCP connectivity, and whether the agent shell snapshot predates a profi",
           "added": "2026-09-16T17:04:09-04:00"
         },
         {
@@ -270,7 +284,7 @@
           "plugin": "workspace",
           "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
           "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
-          "added": "2026-11-29T18:59:03-05:00"
+          "added": "2026-11-29T19:07:27-05:00"
         },
         {
           "name": "workspace-sync",
@@ -288,12 +302,12 @@
       "plugin": "workspace",
       "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
       "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
-      "added": "2026-11-29T18:59:03-05:00"
+      "added": "2026-11-29T19:07:27-05:00"
     },
     {
       "name": "test-evidence",
       "plugin": "rigor",
-      "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
+      "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, positive controls before trusting a clean result, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
       "summary": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun.",
       "added": "2026-11-09T23:46:08-05:00"
     },
@@ -307,6 +321,6 @@
   ],
   "totals": {
     "plugins": 6,
-    "skills": 31
+    "skills": 33
   }
 }

@@ -30,6 +30,7 @@ Interface work: design, component construction, performance, and the blog surfac
 |---|---|
 | [`component-factory`](skills/component-factory/SKILL.md) | Convert a hand-maintained design system into generated output driven by one token file, with a build-failing guard that makes palette/type drift struc |
 | [`frontend-design`](skills/frontend-design/SKILL.md) | Create distinctive, production-grade frontend interfaces with high design quality |
+| [`measured-post`](skills/measured-post/SKILL.md) | Turn private, measured work (benchmark results, probe transcripts, scripts in a private repo) into a public blog post whose every number, chart and sc |
 | [`run-mazze-leczzare-blog`](skills/run-mazze-leczzare-blog/SKILL.md) | Run, build, screenshot, or smoke-test mazze-leczzare-blog |
 | [`web-perf`](skills/web-perf/SKILL.md) | Analyzes web performance using Chrome DevTools MCP |
 
@@ -41,6 +42,7 @@ Probes and research aids that do not belong to one domain.
 |---|---|
 | [`concurrency-probe`](skills/concurrency-probe/SKILL.md) | Verify a concurrency-adjacent claim (thread-safe, handles concurrent requests, session isolation, no race conditions, lock-protected) by actually runn |
 | [`high-signal-engine`](skills/high-signal-engine/SKILL.md) | Operate as a high-signal research and execution engine for substantive work: research and synthesis across sources, technical and architecture decisio |
+| [`local-model-bench`](skills/local-model-bench/SKILL.md) | Measure whether a local model (Ollama, llama.cpp, any Anthropic- or OpenAI-compatible local server) can actually serve as an agent backend such as Cla |
 | [`local-swarm`](skills/local-swarm/SKILL.md) | Fan out parallel review/analysis/summarization passes to on-device Ollama (claude-local) instead of cloud subagents, with the cloud session acting as  |
 | [`precise-coding-assistant`](skills/precise-coding-assistant/SKILL.md) | Enforces a four-phase gating mechanism (Clarity → Simplicity → Scope → Verification) on every meaningful code modification, implementation, or refacto |
 | [`read-arxiv-paper`](skills/read-arxiv-paper/SKILL.md) | Use this skill when asked to read an arxiv paper given an arxiv URL |
@@ -70,7 +72,7 @@ Fleet and repository operations across a multi-repo workspace: sync, audit, tria
 | [`git-forensics`](skills/git-forensics/SKILL.md) | Use when git repos show "fatal: unable to read <hash>", when investigating unauthorized git index modifications, when detecting staged file replacemen |
 | [`model-inventory`](skills/model-inventory/SKILL.md) | Inventory on-device AI models (Ollama, Hugging Face, LM Studio, MLX, Unsloth and loose .gguf/.safetensors), judge what deleting each would lose — re-d |
 | [`pr-triage`](skills/pr-triage/SKILL.md) | Triage open GitHub pull requests across one or all mazze93 repos by *what kind of stuck* they are (merge conflict, failing CI, changes requested, awai |
-| [`preflight`](skills/preflight/SKILL.md) | Probe session environment readiness for committing, signing, or deploying — TTY, GPG/pinentry, ssh-agent, git remote↔auth match, and MCP connectivity |
+| [`preflight`](skills/preflight/SKILL.md) | Probe session environment readiness for committing, signing, or deploying — TTY, GPG/pinentry, ssh-agent, git remote↔auth match, MCP connectivity, and |
 | [`ship`](skills/ship/SKILL.md) | Ship work end-to-end — validate, prove the change behaves, commit in milestones, push, and handle protected-main/PR-only repos |
 | [`token-provision`](skills/token-provision/SKILL.md) | Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret |
 | [`workspace-sync`](skills/workspace-sync/SKILL.md) | Reconcile the ~/Projects workspace against WORKSPACE.md and GitHub — clone missing repos into their domains, report drift, add/move projects with map- |
