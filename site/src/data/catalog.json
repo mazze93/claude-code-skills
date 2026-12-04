@@ -277,7 +277,7 @@
           "plugin": "workspace",
           "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
           "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
-          "added": "2026-11-29T18:59:03-05:00"
+          "added": "2026-11-29T19:07:27-05:00"
         },
         {
           "name": "workspace-sync",
@@ -295,7 +295,7 @@
       "plugin": "workspace",
       "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
       "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
-      "added": "2026-11-29T18:59:03-05:00"
+      "added": "2026-11-29T19:07:27-05:00"
     },
     {
       "name": "test-evidence",
