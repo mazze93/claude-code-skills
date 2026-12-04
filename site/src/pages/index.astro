@@ -9,7 +9,11 @@ const cat = loadCatalog();
 const rings = cat.plugins.map((p) => ({
   name: p.name,
   skills: p.skills.map((s) => s.name),
-  paid: p.price > 0,
+  // PRICING HIDDEN (2026-11-30): plugins are free and open, like the source.
+  // The commerce wiring (tier, price, checkout in skill-map.json) is kept for
+  // future products; restore each `PRICING HIDDEN` block to show prices again.
+  // paid: p.price > 0,
+  paid: false,
 }));
 const stamp = new Date().toISOString().slice(0, 10);
 ---
@@ -79,7 +83,8 @@ const stamp = new Date().toISOString().slice(0, 10);
             <li>
               <a href={`#plugin-${p.name}`}>
                 <span class="legend-name">{p.name}</span>
-                <span class="coord">{p.skills.length} · {p.price > 0 ? `$${p.price}` : 'open'}</span>
+                {/* PRICING HIDDEN: <span class="coord">{p.skills.length} · {p.price > 0 ? `$${p.price}` : 'open'}</span> */}
+                <span class="coord">{p.skills.length} skills</span>
               </a>
             </li>
           ))}
@@ -91,13 +96,15 @@ const stamp = new Date().toISOString().slice(0, 10);
 
     <section class="slabs">
       {cat.plugins.map((p, i) => (
-        <article class={`slab${p.price > 0 ? ' slab-paid' : ''}`} id={`plugin-${p.name}`} tabindex="-1">
+        <article class="slab" id={`plugin-${p.name}`} tabindex="-1">
+          {/* PRICING HIDDEN: class={`slab${p.price > 0 ? ' slab-paid' : ''}`} */}
           <div class="slab-index coord">{String(i + 1).padStart(2, '0')}</div>
           <div class="slab-head">
             <h3>{p.name}</h3>
             <p class="slab-desc">{p.description}</p>
           </div>
           <div class="slab-buy">
+            {/* PRICING HIDDEN: price, tier label and purchase button.
             <span class="price">{p.price > 0 ? `$${p.price}` : 'OPEN'}</span>
             <span class="coord">{p.tierLabel}</span>
             {p.price > 0 ? (
@@ -107,6 +114,8 @@ const stamp = new Date().toISOString().slice(0, 10);
             ) : (
               <code class="cta cta-free mono">/plugin install {p.name}@{cat.marketplaceName}</code>
             )}
+            */}
+            <code class="cta cta-free mono">/plugin install {p.name}@{cat.marketplaceName}</code>
           </div>
           <ul class="skills">
             {p.skills.map((s) => (
@@ -121,7 +130,8 @@ const stamp = new Date().toISOString().slice(0, 10);
     </section>
 
     <footer>
-      <p class="coord">{cat.licence}</p>
+      {/* PRICING HIDDEN: <p class="coord">{cat.licence}</p> (tiered licence copy from skill-map.json commerce.licence) */}
+      <p class="coord">MIT · vendored Cloudflare skills Apache-2.0</p>
       <p>
         Source: <a href="https://github.com/mazze93/claude-code-skills">mazze93/claude-code-skills</a>.
         This page is generated from <code class="mono">skill-map.json</code> at build time —
