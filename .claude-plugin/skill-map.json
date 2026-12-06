@@ -66,6 +66,14 @@
       "tier": "pro",
       "checkout": null
     },
+    "southern-cunning": {
+      "description": "Instruments for Go South for Cunning and The Southern Cunning Field Almanac, starting with the Stratigraphic Crossroads story engine.",
+      "skills": [
+        "stratigraphic-crossroads"
+      ],
+      "tier": "free",
+      "checkout": null
+    },
     "workspace": {
       "description": "Fleet and repository operations across a multi-repo workspace: sync, audit, triage, ship.",
       "skills": [

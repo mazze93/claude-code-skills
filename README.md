@@ -64,7 +64,7 @@ bundles you want:
 /plugin install rigor@mazze93
 ```
 
-Six plugins over 23 skills — see [INDEX.md](INDEX.md), which is generated.
+Seven plugins over 32 skills — see [INDEX.md](INDEX.md), which is generated.
 
 | plugin | for |
 |---|---|
@@ -74,6 +74,7 @@ Six plugins over 23 skills — see [INDEX.md](INDEX.md), which is generated.
 | `cloudflare-suite` | Cloudflare platform and Zero Trust |
 | `frontend` | design, components, performance, the blog surface |
 | `lab` | probes and research aids |
+| `southern-cunning` | the Go South for Cunning story engine and, later, its other instruments |
 
 ### One source of truth
 

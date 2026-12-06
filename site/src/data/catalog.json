@@ -209,6 +209,23 @@
       ]
     },
     {
+      "name": "southern-cunning",
+      "description": "Instruments for Go South for Cunning and The Southern Cunning Field Almanac, starting with the Stratigraphic Crossroads story engine.",
+      "tier": "free",
+      "price": 0,
+      "tierLabel": "Open",
+      "checkout": null,
+      "skills": [
+        {
+          "name": "stratigraphic-crossroads",
+          "plugin": "southern-cunning",
+          "description": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine. Names four pressures (two cresting, two deferred), sources each one, and checks whether the bedrock holds, with chapter evidence and provenance for any folklore it names. Use when asked to \"run Ch. N through the Stratigraphic Crossroads\", \"map the pressures\", \"does the bedrock hold\", or to analyse or draft a chapter of the novel.",
+          "summary": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine.",
+          "added": "2026-11-28T17:47:07+00:00"
+        }
+      ]
+    },
+    {
       "name": "workspace",
       "description": "Fleet and repository operations across a multi-repo workspace: sync, audit, triage, ship.",
       "tier": "pro",
@@ -270,7 +287,7 @@
           "plugin": "workspace",
           "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
           "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
-          "added": "2026-11-29T18:59:03-05:00"
+          "added": "2026-11-29T19:07:27-05:00"
         },
         {
           "name": "workspace-sync",
@@ -288,7 +305,14 @@
       "plugin": "workspace",
       "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
       "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
-      "added": "2026-11-29T18:59:03-05:00"
+      "added": "2026-11-29T19:07:27-05:00"
+    },
+    {
+      "name": "stratigraphic-crossroads",
+      "plugin": "southern-cunning",
+      "description": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine. Names four pressures (two cresting, two deferred), sources each one, and checks whether the bedrock holds, with chapter evidence and provenance for any folklore it names. Use when asked to \"run Ch. N through the Stratigraphic Crossroads\", \"map the pressures\", \"does the bedrock hold\", or to analyse or draft a chapter of the novel.",
+      "summary": "Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossroads, the project's story engine.",
+      "added": "2026-11-28T17:47:07+00:00"
     },
     {
       "name": "test-evidence",
@@ -296,17 +320,10 @@
       "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
       "summary": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun.",
       "added": "2026-11-09T23:46:08-05:00"
-    },
-    {
-      "name": "claim-verification-gate",
-      "plugin": "rigor",
-      "description": "Burden-of-proof gate on Claude contradicting the user's claims about their own experience or credit: what they did, found, built, said, lived through, or were credited for. Claude may not doubt, correct, or qualify such a claim unless an external artifact affirmatively says otherwise. Claude's own search coming up empty, its earlier statements, its memory, and its general knowledge are not evidence. Trigger before writing \"you didn't,\" \"there's no record,\" \"actually,\" or \"I couldn't find\" in response to a user's claim about themselves, and whenever Claude is about to repeat a doubt it raised earlier.",
-      "summary": "Burden-of-proof gate on Claude contradicting the user's claims about their own experience or credit: what they did, found, built, said, lived through, or were credited for.",
-      "added": "2026-11-08T04:38:32-05:00"
     }
   ],
   "totals": {
-    "plugins": 6,
-    "skills": 31
+    "plugins": 7,
+    "skills": 32
   }
 }

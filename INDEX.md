@@ -59,6 +59,14 @@ Verification discipline: establish what a change is, challenge a claim that it i
 | [`test-evidence`](skills/test-evidence/SKILL.md) | Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun |
 | [`touchstone`](skills/touchstone/SKILL.md) | Apply an adversarial verification posture to any claim of correctness, completeness, or "passing" status — tests, proofs, invariants, security reviews |
 
+## southern-cunning
+
+Instruments for Go South for Cunning and The Southern Cunning Field Almanac, starting with the Stratigraphic Crossroads story engine.
+
+| skill | description |
+|---|---|
+| [`stratigraphic-crossroads`](skills/stratigraphic-crossroads/SKILL.md) | Run a chapter of Go South for Cunning (Mazze's Southern Gothic novel, paired with The Southern Cunning Field Almanac) through the Stratigraphic Crossr |
+
 ## workspace
 
 Fleet and repository operations across a multi-repo workspace: sync, audit, triage, ship.

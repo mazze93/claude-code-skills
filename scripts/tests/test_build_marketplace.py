@@ -122,5 +122,42 @@ class RepoInvariant(unittest.TestCase):
         ).get("version", "").startswith(bm.BASE_VERSION + "-c") for p in doc["plugins"]))
 
 
+
+class FirstSeenIgnoresMerges(unittest.TestCase):
+    """CI builds a PR as a synthetic merge of head into base. If first_seen
+    dated a skill by that merge, --check would drift on every PR that adds a
+    skill, because the merge is re-made with a new date on every run."""
+
+    def git(self, root: Path, *args: str, date: str | None = None) -> str:
+        import subprocess
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid",
+                   GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        if date:
+            env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = date
+        return subprocess.run(["git", *args], cwd=root, env=env, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def test_dates_the_branch_commit_not_the_merge(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.git(root, "init", "-q", "-b", "main")
+            (root / "README").write_text("base\n")
+            self.git(root, "add", "README")
+            self.git(root, "commit", "-q", "-m", "base", date="2026-01-01T00:00:00+00:00")
+            self.git(root, "switch", "-q", "-c", "feature")
+            (root / "skills" / "new").mkdir(parents=True)
+            (root / "skills" / "new" / "SKILL.md").write_text("# new\n")
+            self.git(root, "add", "skills")
+            self.git(root, "commit", "-q", "-m", "add skill", date="2026-02-02T00:00:00+00:00")
+            self.git(root, "switch", "-q", "main")
+            (root / "README").write_text("base moved\n")
+            self.git(root, "commit", "-q", "-am", "base moves", date="2026-03-03T00:00:00+00:00")
+            self.git(root, "merge", "-q", "--no-ff", "-m", "synthetic PR merge", "feature",
+                     date="2026-04-04T00:00:00+00:00")
+            self.assertEqual(bm.first_seen("skills/new/SKILL.md", root=root),
+                             "2026-02-02T00:00:00+00:00")
+
+
 if __name__ == "__main__":
     unittest.main()
