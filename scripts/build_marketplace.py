@@ -176,6 +176,27 @@ def plugin_doc(name: str, spec: dict, owner: dict, version: str | None = None) -
     return doc
 
 
+def first_seen(rel: str, root: Path = ROOT) -> str | None:
+    """Author date (ISO 8601) of the commit that added `rel`, or None.
+
+    `--no-diff-merges` is load-bearing. CI checks a pull request out as a
+    synthetic merge of head into base; if `git log` diffs that merge against
+    its first parent, every file the PR adds shows up as added *by the merge*,
+    whose date changes on every run, so --check drifts on any PR that adds a
+    skill. Whether merges are diffed by default is not stable across git
+    versions, so say it explicitly. It goes last before `--` so nothing after
+    it can turn merge diffs back on.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--follow", "--format=%aI", "-1",
+             "--no-diff-merges", "--", rel],
+            cwd=root, capture_output=True, text=True, timeout=15).stdout.strip()
+        return out or None
+    except Exception:
+        return None   # shallow clone or tarball: nothing is "new", the safe direction
+
+
 def build(check: bool = False) -> int:
     m = load()
     owner = m["marketplace"]["owner"]
@@ -233,17 +254,6 @@ def build(check: bool = False) -> int:
     # shells out to git cannot survive that environment. Emitting it as a plain
     # JSON artefact keeps one source of truth, puts it under the same --check
     # drift gate as everything else, and leaves the render path pure data.
-    import subprocess
-
-    def first_seen(rel: str) -> str | None:
-        try:
-            out = subprocess.run(
-                ["git", "log", "--diff-filter=A", "--follow", "--format=%aI", "-1", "--", rel],
-                cwd=ROOT, capture_output=True, text=True, timeout=15).stdout.strip()
-            return out or None
-        except Exception:
-            return None   # shallow clone or tarball: nothing is "new", the safe direction
-
     def description(skill: str) -> str:
         return frontmatter_description(ROOT / "skills" / skill / "SKILL.md")
 
