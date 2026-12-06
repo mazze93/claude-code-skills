@@ -64,7 +64,7 @@ bundles you want:
 /plugin install rigor@mazze93
 ```
 
-Seven plugins over 31 skills — see [INDEX.md](INDEX.md), which is generated.
+Seven plugins over 32 skills — see [INDEX.md](INDEX.md), which is generated.
 
 | plugin | for |
 |---|---|

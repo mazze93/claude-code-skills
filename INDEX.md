@@ -80,4 +80,5 @@ Fleet and repository operations across a multi-repo workspace: sync, audit, tria
 | [`pr-triage`](skills/pr-triage/SKILL.md) | Triage open GitHub pull requests across one or all mazze93 repos by *what kind of stuck* they are (merge conflict, failing CI, changes requested, awai |
 | [`preflight`](skills/preflight/SKILL.md) | Probe session environment readiness for committing, signing, or deploying — TTY, GPG/pinentry, ssh-agent, git remote↔auth match, and MCP connectivity |
 | [`ship`](skills/ship/SKILL.md) | Ship work end-to-end — validate, prove the change behaves, commit in milestones, push, and handle protected-main/PR-only repos |
+| [`token-provision`](skills/token-provision/SKILL.md) | Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret |
 | [`workspace-sync`](skills/workspace-sync/SKILL.md) | Reconcile the ~/Projects workspace against WORKSPACE.md and GitHub — clone missing repos into their domains, report drift, add/move projects with map- |
