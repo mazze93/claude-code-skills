@@ -3,8 +3,8 @@
 #
 # Why: records kept landing in the session scratchpad or /tmp and dying with
 # the session (evidence, payloads, worktrees, drafts). A CLAUDE.md rule and a
-# feedback memory both existed and both lost to the harness's own default
-# ("use the scratchpad for temp files"). Text competes; a hook runs every time.
+# feedback memory both existed and both lost to the harness's own default.
+# Text competes; a hook runs every time.
 #
 #   Write/Edit/NotebookEdit into an ephemeral root -> DENY, with the durable
 #     alternatives in the reason.
