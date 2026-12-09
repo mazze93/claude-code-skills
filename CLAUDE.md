@@ -21,6 +21,11 @@ source of the public storefront **store.mazzeleczzare.com** (`site/`). Treat
 - `cd site && npm run check` = typecheck + build. Deploy is `.github/workflows/verify.yml`
   on `main` only — PRs build and typecheck but never deploy.
 - Priced plugins need a `checkout` URL in skill-map.json; nothing here processes payment.
+- **Pricing display is commented out** (2026-11-30): plugins are free, like their
+  source. `site/src/pages/index.astro` keeps the price, tier label, buy button and
+  licence-tier copy in `PRICING HIDDEN` comments; the commerce data and checkout
+  wiring stay, for future products (a book, productized software). Restore those
+  blocks, don't rewrite them.
 - `http-cache-semantics` is a **locally patched build** (`site/vendor/http-cache-semantics/`,
   wired via a `file:` dependency + `$http-cache-semantics` override). Don't
   "fix" the prerelease version or the override; read that directory's README first.
