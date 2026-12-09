@@ -21,6 +21,11 @@ source of the public storefront **store.mazzeleczzare.com** (`site/`). Treat
 - `cd site && npm run check` = typecheck + build. Deploy is `.github/workflows/verify.yml`
   on `main` only — PRs build and typecheck but never deploy.
 - Priced plugins need a `checkout` URL in skill-map.json; nothing here processes payment.
+- **Pricing display is commented out** (2026-11-30): plugins are free, like their
+  source. `site/src/pages/index.astro` keeps the price, tier label, buy button and
+  licence-tier copy in `PRICING HIDDEN` comments; the commerce data and checkout
+  wiring stay, for future products (a book, productized software). Restore those
+  blocks, don't rewrite them.
 - `http-cache-semantics` is a **locally patched build** (`site/vendor/http-cache-semantics/`,
   wired via a `file:` dependency + `$http-cache-semantics` override). Don't
   "fix" the prerelease version or the override; read that directory's README first.
@@ -94,11 +99,21 @@ The bootstrap sub-scripts (`bootstrap/lib/`) handle their domains independently;
 
 ### Hooks
 
-Six hooks, each versioned in comments. Three aren't described below:
+Eight hooks, each versioned in comments. Five aren't described below:
 `credential-guard.sh` (PreToolUse on Bash, a fail-closed block on commands
 that print secrets), `ephemeral-guard.sh` (PreToolUse on Write|Edit|NotebookEdit|Bash:
 denies file writes into `/tmp`, the session scratchpad or `$TMPDIR`, attaches a
-non-blocking reminder to Bash commands that mention them; fails open) and
+non-blocking reminder to Bash commands that mention them; fails open),
+`rm-ask.sh` (PreToolUse on Bash: turns `rm` and `find -delete`/`-exec rm` into
+a permission prompt, replacing the `rm -i` alias that agent shells no longer
+get; fails toward asking; tests in `hooks/tests/rm-ask.test.sh`),
+`commit-trailer-guard.sh` (PreToolUse on Bash: denies a `git commit` whose
+message lacks `Signed-off-by: Mazze LeCzzare Frazer`; heredoc bodies and
+multi-line strings count as text unless fed to a shell; fails closed for
+commits only; tests in
+`hooks/tests/commit-trailer-guard.test.sh`; adversarial probes for the PR #29
+Bugbot findings in `hooks/tests/commit-trailer-guard.bugbot-probes.sh`, run
+evidence in `hooks/tests/evidence/`) and
 `claude-md-drift-on-start.sh`:
 
 **`claude-md-drift-on-start.sh`** (SessionStart, matcher: startup) — runs `skills/claude-md-audit/scan.py` on the project being opened. Silent when clean. On findings, injects them as context plus a one-line `systemMessage`. Flags only, never rewrites. Fails loud: a missing scanner or dependency shows a message instead of skipping silently.

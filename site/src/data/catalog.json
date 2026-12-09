@@ -186,6 +186,13 @@
           "added": "2026-05-29T16:23:22-04:00"
         },
         {
+          "name": "ground-truth",
+          "plugin": "rigor",
+          "description": "Measure the live state before acting on any remembered or reported one. Memory files, CLAUDE.md notes, a previous session's summary, your own last message, and the user's description of where things stand are all claims, and claims go stale. This skill measures the shell the commands will run in, where the repository and its branches actually stand (squash merges included), and where the work the user is pointing at was written down. It then reconciles each belief against the measurement and fixes stale notes in the same session. Use at the start of resumed or multi-session work; when the user says \"you're not up to date\", \"read the work on X\", or \"as we found before\"; before the first commit, PR or merge of a session; before relying on a remembered fact about the environment (aliases, interpreter versions, tool availability); and whenever a command behaves differently than memory predicted.",
+          "summary": "Measure the live state before acting on any remembered or reported one.",
+          "added": "2026-11-29T17:15:54-05:00"
+        },
+        {
           "name": "muster-triage",
           "plugin": "rigor",
           "description": "Classify stale or unmerged jj/git bookmarks by content (stable patch-id), not ahead-count or tip-tree diffs, then touchstone the class before any archive or delete. Use when ws muster reports stale unmerged tips, when consolidating branches into main, when a tip looks stranded but might already be on trunk, when retiring bookmarks to archive/* tags, or when the user says triage bookmarks, de-puzzle muster, retire to archives, or ask whether a branch is safe to abandon. Complements corroborate (what is this change) and touchstone (is this class claim true). Never auto-abandon; per-bookmark OK required.",
@@ -266,6 +273,13 @@
           "added": "2026-06-29T20:44:12-04:00"
         },
         {
+          "name": "token-provision",
+          "plugin": "workspace",
+          "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
+          "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
+          "added": "2026-11-29T19:07:27-05:00"
+        },
+        {
           "name": "workspace-sync",
           "plugin": "workspace",
           "description": "Reconcile the ~/Projects workspace against WORKSPACE.md and GitHub \u2014 clone missing repos into their domains, report drift, add/move projects with map-and-territory discipline. Use when asked to \"sync the workspace\", \"clone my repos\", \"add a repo to the workspace\", or \"check workspace status\".",
@@ -277,29 +291,29 @@
   ],
   "recent": [
     {
+      "name": "token-provision",
+      "plugin": "workspace",
+      "description": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret. Use whenever a token, API key, access token, PAT, service token, secret, or credential comes up at all \u2014 including \"rotate the token\", \"the token expired\", \"provision the secret\", \"set the CI secret\", \"update the key\", \"is this token still valid\", \"where is the token for X\", or \"retire the old key\". Also use when a deploy, CI job or API call fails with an authentication error: \"Invalid access token\", \"Invalid API Token\", Cloudflare codes 9109 / 1000 / 10000, HTTP 401 or 403, \"Bad credentials\", \"token expired\", or \"authentication required\". It locates the vault item, measures whether the stored token is live, compares it with what CI holds, re-provisions through stdin, proves the fix by re-running the failed job, moves dead items to a retirement vault, and checks for a second deploy path that skips the test gate.",
+      "summary": "Verify, provision, rotate and retire API tokens and other credentials kept in Proton Pass, without ever printing a secret.",
+      "added": "2026-11-29T19:07:27-05:00"
+    },
+    {
+      "name": "ground-truth",
+      "plugin": "rigor",
+      "description": "Measure the live state before acting on any remembered or reported one. Memory files, CLAUDE.md notes, a previous session's summary, your own last message, and the user's description of where things stand are all claims, and claims go stale. This skill measures the shell the commands will run in, where the repository and its branches actually stand (squash merges included), and where the work the user is pointing at was written down. It then reconciles each belief against the measurement and fixes stale notes in the same session. Use at the start of resumed or multi-session work; when the user says \"you're not up to date\", \"read the work on X\", or \"as we found before\"; before the first commit, PR or merge of a session; before relying on a remembered fact about the environment (aliases, interpreter versions, tool availability); and whenever a command behaves differently than memory predicted.",
+      "summary": "Measure the live state before acting on any remembered or reported one.",
+      "added": "2026-11-29T17:15:54-05:00"
+    },
+    {
       "name": "test-evidence",
       "plugin": "rigor",
       "description": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun. Use when writing, reviewing, or planning tests; before declaring a bug fixed; when verifying someone else's fix, including an upstream or open-source PR; when probing whether a dependency honours its documented contract; when a test is flaky; or when results must be reported to maintainers and recorded. Covers what to test and at which level, tests that lie, the bug-first rule with a mutation step, observation-count gates for probes that record rather than assert, pinned and checksummed evidence runs, gated upstream reporting, idempotent recording, and watching a PR to close-out. Delegates adversarial challenge of a claim to touchstone and \"what is this change\" to corroborate.",
       "summary": "Decide what is worth testing, prove each test can fail, and turn test runs into evidence that survives a rerun.",
       "added": "2026-11-09T23:46:08-05:00"
-    },
-    {
-      "name": "claim-verification-gate",
-      "plugin": "rigor",
-      "description": "Burden-of-proof gate on Claude contradicting the user's claims about their own experience or credit: what they did, found, built, said, lived through, or were credited for. Claude may not doubt, correct, or qualify such a claim unless an external artifact affirmatively says otherwise. Claude's own search coming up empty, its earlier statements, its memory, and its general knowledge are not evidence. Trigger before writing \"you didn't,\" \"there's no record,\" \"actually,\" or \"I couldn't find\" in response to a user's claim about themselves, and whenever Claude is about to repeat a doubt it raised earlier.",
-      "summary": "Burden-of-proof gate on Claude contradicting the user's claims about their own experience or credit: what they did, found, built, said, lived through, or were credited for.",
-      "added": "2026-11-08T04:38:32-05:00"
-    },
-    {
-      "name": "muster-triage",
-      "plugin": "rigor",
-      "description": "Classify stale or unmerged jj/git bookmarks by content (stable patch-id), not ahead-count or tip-tree diffs, then touchstone the class before any archive or delete. Use when ws muster reports stale unmerged tips, when consolidating branches into main, when a tip looks stranded but might already be on trunk, when retiring bookmarks to archive/* tags, or when the user says triage bookmarks, de-puzzle muster, retire to archives, or ask whether a branch is safe to abandon. Complements corroborate (what is this change) and touchstone (is this class claim true). Never auto-abandon; per-bookmark OK required.",
-      "summary": "Classify stale or unmerged jj/git bookmarks by content (stable patch-id), not ahead-count or tip-tree diffs, then touchstone the class before any archive or delete.",
-      "added": "2026-11-03T04:47:19-05:00"
     }
   ],
   "totals": {
     "plugins": 6,
-    "skills": 30
+    "skills": 32
   }
 }
