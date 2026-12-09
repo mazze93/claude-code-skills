@@ -55,6 +55,7 @@
     "rigor": {
       "description": "Verification discipline: establish what a change is, challenge a claim that it is correct, and record the decision.",
       "skills": [
+        "ground-truth",
         "corroborate",
         "touchstone",
         "decision-telemetry",
@@ -76,7 +77,8 @@
         "ship",
         "pr-triage",
         "git-forensics",
-        "preflight"
+        "preflight",
+        "token-provision"
       ],
       "tier": "pro",
       "checkout": null

@@ -1,0 +1,27 @@
+# hooks/tests/commit-trailer-guard.bugbot-probes.sh
+# hook: hooks/commit-trailer-guard.sh @ 45e87f6 (v1, PR #29 merge)
+# sha256(hook): 4d3656e0559855adedeffdc8e8ef3f40236004b60ae3c64d4915c29f75e95154
+# run: 2026-11-29T02:35:52Z UTC, git version 2.43.0, jq-1.7, bash 5.2.21(1)-release
+
+ok    deny  F1 cat <<EOF | bash
+ok    deny  F1 cat <<EOF | sudo sh
+ok    deny  F1 cat <<EOF | /bin/zsh
+ok    silent  F2 cat > run.sh <<EOF
+ok    silent  F2 cat > docs/bash.md <<'EOF'
+ok    silent  F2 tee x-bash <<EOF
+ok    deny  F3 --no-edit -m unsigned
+ok    deny  F3 merge finish, MERGE_MSG unsigned
+ok    silent  F3 --amend --no-edit, HEAD signed
+ok    silent  F3 merge finish, MERGE_MSG signed
+ok    deny  F4 -m "see -C HEAD"
+ok    deny  F4 -m 'use -F signed.txt'
+ok    deny  F4 --message="-c HEAD"
+ok    deny  F4 -am "--reuse-message=HEAD"
+FAIL  want deny got silent  F4 escaped quote: -m "a \" -C HEAD"
+ok    silent  F4 control: real -C HEAD
+ok    silent  F4 control: real -F signed.txt
+ok    deny  F5 echo `git commit -m x`
+ok    deny  F5 x=`git commit -m x`
+
+18 passed, 1 failed
+# exit: 1
