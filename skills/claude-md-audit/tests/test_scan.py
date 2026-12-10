@@ -121,7 +121,7 @@ class ScanSafety(Base):
               b"bad \xff\xfe byte `gone/file.md`\n", mode="wb")
         files = {f["path"]: f for f in self.scan_json()["files"]}
         issues = files[os.path.join("a", "b", "CLAUDE.md")]["issues"]
-        self.assertEqual(issues, [{"kind": "dead_paths", "tokens": ["gone/file.md"]}])
+        self.assertEqual(issues, [{"kind": "dead_paths", "tokens": ["gone/file.md"], "count": 1}])
 
 
 class FalsePositiveFilter(Base):
@@ -199,6 +199,84 @@ class Hook(Base):
         os.remove(os.path.join(os.path.dirname(os.path.dirname(hook)),
                                "skills", "claude-md-audit", "scan.py"))
         self.assertIn("scan.py not found", self.hook(hook=hook)["systemMessage"])
+
+
+class DeadPathCompleteness(Base):
+    """Audit 2026-12-08 fix G: the list was cut at 8 with no signal, and refs
+    into other repos read as dead because every token was taken as local."""
+
+    def registry(self, rows):
+        write(os.path.join(self.tmp, "WORKSPACE.md"),
+              "| Name | Path |\n|---|---|\n"
+              + "".join(f"| {n} | `{p}` |\n" for n, p in rows))
+
+    def dead(self, f=0):
+        issues = [i for i in self.scan_json()["files"][f]["issues"] if i["kind"] == "dead_paths"]
+        return issues[0] if issues else None
+
+    def test_more_than_eight_dead_paths_are_all_reported_with_count(self):
+        toks = [f"gone/f{n:02}.md" for n in range(12)]
+        write(os.path.join(self.root, "CLAUDE.md"), " ".join(f"`{t}`" for t in toks) + "\n")
+        d = self.dead()
+        self.assertEqual(d["tokens"], toks)
+        self.assertEqual(d["count"], 12)
+
+    def test_first_segment_naming_a_registered_repo_resolves_there(self):
+        other = os.path.join(self.tmp, "vuln-research")
+        write(os.path.join(other, "scripts", "ingest.mjs"))
+        self.registry([("repo", "repo"), ("vuln-research", other)])
+        write(os.path.join(self.root, "CLAUDE.md"),
+              "Enforced by `vuln-research/scripts/ingest.mjs`.\n"
+              "Also `vuln-research/scripts/gone.mjs`.\n")
+        self.assertEqual(self.dead()["tokens"], ["vuln-research/scripts/gone.mjs"])
+
+    def test_sentence_naming_a_repo_slug_resolves_its_paths_there(self):
+        other = os.path.join(self.tmp, "ai-behavior-research")
+        os.makedirs(os.path.join(other, "docs", "reviews", "hook"))
+        self.registry([("AI Behavior Research", other)])
+        write(os.path.join(self.root, "CLAUDE.md"),
+              "Reviewed in\n  `mazze93/ai-behavior-research`, `docs/reviews/hook/`:\n"
+              "- In `mazze93/ai-behavior-research` see `docs/reviews/gone/`.\n"
+              "- Local claim `docs/local/` with no slug.\n")
+        self.assertEqual(sorted(self.dead()["tokens"]), ["docs/local/", "docs/reviews/gone/"])
+
+    def test_unregistered_or_uncloned_repo_is_reported_unverified_not_dead(self):
+        self.registry([("ghost", os.path.join(self.tmp, "ghost"))])
+        write(os.path.join(self.root, "CLAUDE.md"),
+              "See `mazze93/elsewhere`, `docs/x.md`. And `ghost/src/y.ts`.\n")
+        f = self.scan_json()["files"][0]
+        self.assertEqual(f["issues"], [])
+        self.assertEqual(f["cross_repo_unverified"], ["docs/x.md", "ghost/src/y.ts"])
+
+    def test_owner_slug_is_a_repo_name_even_when_owner_is_registered(self):
+        # WORKSPACE.md registers the profile-README repo as `meta/mazze93`, so
+        # `mazze93/checkmate` resolved as a path inside it and read as dead.
+        os.makedirs(os.path.join(self.tmp, "meta", "mazze93"))
+        self.registry([("mazze93", "meta/mazze93")])
+        write(os.path.join(self.root, "CLAUDE.md"), "Remote `mazze93/checkmate`. `gone/x.md`\n")
+        self.assertEqual(self.dead()["tokens"], ["gone/x.md"])
+
+    def test_placeholder_checks_its_concrete_prefix(self):
+        os.makedirs(os.path.join(self.root, "bench", "results"))
+        write(os.path.join(self.root, "CLAUDE.md"), "`bench/results/...` `bench/gone/...`\n")
+        self.assertEqual(self.dead()["tokens"], ["bench/gone/..."])
+
+    def test_hook_surfaces_unverified_cross_repo_refs(self):
+        # Silence here would hide stale refs into uncloned repos until a full
+        # audit, the same failure as the old cut-at-8.
+        write(os.path.join(self.root, "CLAUDE.md"), "See `mazze93/elsewhere`, `docs/x.md`.\n")
+        out = self.hook()
+        self.assertIsNotNone(out)
+        ctx = out["hookSpecificOutput"]["additionalContext"]
+        self.assertIn('not checked (repo not cloned here): "docs/x.md"', ctx)
+
+    def test_hook_shows_eight_tokens_and_says_how_many_more(self):
+        toks = [f"gone/f{n:02}.md" for n in range(12)]
+        write(os.path.join(self.root, "CLAUDE.md"), " ".join(f"`{t}`" for t in toks) + "\n")
+        ctx = self.hook()["hookSpecificOutput"]["additionalContext"]
+        self.assertIn('"gone/f07.md"', ctx)
+        self.assertNotIn('"gone/f08.md"', ctx)
+        self.assertIn("(+4 more", ctx)
 
 
 if __name__ == "__main__":

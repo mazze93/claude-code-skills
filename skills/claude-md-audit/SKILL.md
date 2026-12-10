@@ -37,6 +37,14 @@ segment that isn't an existing directory (owner/repo slugs, branch names,
 `linux/amd64`, `try/catch`), plus domain refs (`ghcr.io/…`) and
 slash-separated enums.
 
+The dead-path list is never truncated; `--json` adds a `count`, and the hook
+shows the first 8 plus "+N more". Refs into another repo are checked there,
+using the `WORKSPACE.md` registry found at the scan root or above: a token whose
+first segment is a registered repo (`vuln-research/scripts/x.mjs`), or any
+path in a sentence naming `mazze93/<repo>`. If that repo isn't cloned here,
+the token goes to `cross_repo_unverified` (shown by the hook and the text
+output), never silently dropped. A `...` placeholder is checked by its prefix.
+
 It flags, per CLAUDE.md:
 - backticked path references that don't exist on disk (verify each hit —
   shorthand like `blog/PullQuote.astro` and enums like `plan/implement/review`
