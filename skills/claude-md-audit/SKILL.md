@@ -43,7 +43,8 @@ using the `WORKSPACE.md` registry found at the scan root or above: a token whose
 first segment is a registered repo (`vuln-research/scripts/x.mjs`), or any
 path in a sentence naming `mazze93/<repo>`. If that repo isn't cloned here,
 the token goes to `cross_repo_unverified` (shown by the hook and the text
-output), never silently dropped. A `...` placeholder is checked by its prefix.
+output), never silently dropped. Text mode does not call that file clean
+while any of those refs remain. A `...` placeholder is checked by its prefix.
 
 It flags, per CLAUDE.md:
 - backticked path references that don't exist on disk (verify each hit —
