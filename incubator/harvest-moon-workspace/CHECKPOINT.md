@@ -6,7 +6,7 @@ Last updated: 2026-12-11
 - [x] 1. Scaffold + container INTENTS row (projects-workspace 4621735)
 - [x] 2. harvest_moon.py: limits, self-test, quarantine, inventory, harvest, run
 - [x] 3. Tests: 21 unit tests; mutation check 13/13 guards killed
-- [ ] 4. First harvest: modern-web-guidance
+- [x] 4. First harvest: modern-web-guidance @583b65a. v0.1 probe INCONCLUSIVE, v0.2 ledger: 5 proposed, 1 withdrawn; blind v0.2 review pending
 - [ ] 5. SKILL.md, CI, CHANGELOG, incubator README
 - [ ] 6. PR + house-style proposal
 

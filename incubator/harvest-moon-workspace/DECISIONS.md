@@ -29,3 +29,14 @@
 - Mazze cited it as my best suggestion. I never wrote those words. I'm reading it as: harvest the
   few high-influence ideas, not the package. That matches IF-Guide (~2% of tokens, picked
   by a small proxy). Recorded as an interpretation, open to correction.
+
+## 2026-12-11 · First live harvest: rules corrected, ranking inconclusive
+- **What happened:** modern-web-guidance @583b65a. v0.1 had 1 critical and 607 high findings. The critical one
+  was false: `node == null || node` read as a pipe into node. 420 of 426 coercion hits were technical
+  "MANDATORY:" in guides, and 312 of 318 HTML comments sat inside code fences. Each rule now has a scoped
+  keep/drop condition, a test, and a mutant (18/18 killed). After the fix every high finding is real:
+  607 = `npx -y …@latest` instructions plus 2 pushy description lines.
+- **Ranking probe:** ranked 8/25 vs control 1/5. **INCONCLUSIVE**: one unit of difference. v0.2 makes only
+  Markdown prose a candidate, lists masked SKILL.md units for method, and defaults to 10 controls.
+- **v0.2 unit review left for a blind judge:** I read the v0.1 key, and 16 units overlap.
+- **INVENTORY.json is not committed** (1.6 MB of specimen excerpts; regenerable). Run sha256 prefix: 8c9695af4be8a802.

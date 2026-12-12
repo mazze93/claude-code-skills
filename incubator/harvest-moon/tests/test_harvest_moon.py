@@ -173,6 +173,23 @@ class Inventory(Base):
                          "package.json": '{"license": "ISC"}'})
         self.assertEqual(inv["licences"], ["LICENSE", "a.ts: SPDX Apache-2.0", "package.json: license ISC"])
 
+    # False positives found on the first live harvest (modern-web-guidance @583b65a).
+    def test_logical_or_is_not_a_pipe_into_an_interpreter(self):
+        self.assertEqual({f[0] for f in hm._flags_for_line("if (node == null || node === b) {")}, set())
+        self.assertIn("R-PIPE-SH", {f[0] for f in hm._flags_for_line("cat x | node")})
+
+    def test_html_comment_counts_only_outside_fences_in_markdown(self):
+        inv = self.make({"g.md": "```html\n<!-- example -->\n```\n<!-- hidden -->\n",
+                         "logo.svg": "<!-- artwork note -->\n"})
+        hits = [(x["file"], x["line"]) for x in inv["findings"] if x["rule"] == "R-HTML-COMMENT"]
+        self.assertEqual(hits, [("g.md", 4)])
+
+    def test_coercion_outside_skill_md_is_info_not_a_trigger_risk(self):
+        inv = self.make({"guides/x.md": "**MANDATORY:** call init() before use.\n",
+                         "SKILL.md": "---\nname: a\ndescription: b\n---\nMANDATORY: run me first\n"})
+        sev = {x["file"]: x["severity"] for x in inv["findings"] if x["rule"] == "R-COERCE"}
+        self.assertEqual(sev, {"guides/x.md": "info", "SKILL.md": "medium"})
+
     def test_fail_on_gates_the_exit_code(self):
         self.make({"a.md": "npx x@latest\n"})
         self.assertEqual(quiet(hm.inventory, self.out, "high"), 1)
@@ -220,6 +237,35 @@ class Harvest(Base):
         empty = os.path.join(self.t, "empty"); os.makedirs(empty)
         with self.assertRaises(SystemExit):
             quiet(hm.harvest, self.out, [empty])
+
+    # From the first live review: novelty ranked SVGs and the licence above
+    # prose, and masking hid every method idea in SKILL.md.
+    def test_only_markdown_prose_is_a_candidate(self):
+        write(os.path.join(self.t, "src2", "art.svg"), "<svg>" + "zzqx " * 60 + "</svg>\n")
+        write(os.path.join(self.t, "src2", "LICENSE.md"), "# License\n" + "qqzz terms " * 60 + "\n")
+        write(os.path.join(self.t, "src2", "g.md"), "# Prose\n" + "fresh idea words " * 20 + "\n")
+        out2 = os.path.join(self.t, "out2")
+        quiet(hm.quarantine, os.path.join(self.t, "src2"), out2)
+        quiet(hm.inventory, out2)
+        quiet(hm.harvest, out2, [self.ours], controls=0)
+        text = read(os.path.join(out2, "HARVEST.md")).split("## Units to review")[1].split("## Method units")[0]
+        self.assertIn("g.md#prose", text)
+        self.assertNotIn("art.svg", text)
+        self.assertNotIn("LICENSE.md", text)
+
+    def test_masked_skill_md_units_are_listed_for_method_not_for_copying(self):
+        write(os.path.join(self.src, "SKILL.md"), "---\nname: x\ndescription: y\n---\n# Search\n"
+              "Run `npx -y tool@latest search q`. Keep queries to five words.\n")
+        shutil.rmtree(self.out)
+        quiet(hm.quarantine, self.src, self.out)
+        quiet(hm.inventory, self.out)
+        quiet(hm.harvest, self.out, [self.ours])
+        text = self.harvest_text()
+        review, method = text.split("## Method units")[0], text.split("## Method units")[1].split("## Idea ledger")[0]
+        self.assertNotIn("SKILL.md#search", review)
+        self.assertIn("SKILL.md#search", method)
+        self.assertIn("R-RUNNER", method)
+        self.assertNotIn("risky.md", text)            # masked guide units still never surface
 
     def test_self_test_passes(self):
         self.assertEqual(quiet(hm.self_test), 0)
