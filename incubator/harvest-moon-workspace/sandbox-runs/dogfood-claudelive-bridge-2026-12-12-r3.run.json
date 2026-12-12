@@ -1,0 +1,138 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--name",
+    "hm-sandbox-0df20f9607b7",
+    "--rm",
+    "--pull",
+    "never",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges=true",
+    "--user",
+    "10001:10001",
+    "--pids-limit",
+    "64",
+    "--memory",
+    "256m",
+    "--memory-swap",
+    "256m",
+    "--cpus",
+    "1",
+    "--ulimit",
+    "nofile=256:256",
+    "--ulimit",
+    "fsize=16777216:16777216",
+    "--tmpfs",
+    "/tmp:rw,noexec,nosuid,nodev,size=16m",
+    "--hostname",
+    "sandbox",
+    "--no-healthcheck",
+    "--env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "--env",
+    "HOME=/tmp",
+    "--workdir",
+    "/tmp",
+    "--entrypoint",
+    "python3",
+    "--mount",
+    "type=bind,source=/Users/daedalus/Projects/tools/worktrees/claude-code-skills-ableton-live/incubator/ableton-live,target=/specimen,readonly",
+    "--mount",
+    "type=bind,source=/Users/daedalus/Projects/tools/worktrees/claude-code-skills-harvest-moon-v04/incubator/harvest-moon/sandbox,target=/harness,readonly",
+    "--mount",
+    "type=bind,source=/Users/daedalus/Projects/tools/worktrees/claude-code-skills-harvest-moon-v04/incubator/harvest-moon-workspace/probes,target=/probe,readonly",
+    "--mount",
+    "type=bind,source=/Users/daedalus/Projects/tools/worktrees/claude-code-skills-harvest-moon-v04/incubator/harvest-moon-workspace/sandbox-runs/dogfood-claudelive-bridge-2026-12-12-r3,target=/evidence",
+    "sha256:ba4f674f6996a86e08c920f178a7f8ef265d43c6056dc52c544b00d83b8eb397",
+    "-I",
+    "/harness/locks.py",
+    "/probe/claudelive_bridge_in_sandbox.py"
+  ],
+  "evidence": [
+    {
+      "bytes": 1164,
+      "path": "result.json",
+      "sha256": "35e492ede0138e4c705308bb9401a3815c43ddb5b082b35a3d49da124657392a"
+    }
+  ],
+  "exit": 0,
+  "image": "sha256:ba4f674f6996a86e08c920f178a7f8ef265d43c6056dc52c544b00d83b8eb397",
+  "locks": {
+    "locks": [
+      [
+        "not-root",
+        true,
+        "uid=10001 euid=10001"
+      ],
+      [
+        "no-capabilities",
+        true,
+        "CapEff=0000000000000000 CapPrm=0000000000000000 CapBnd=0000000000000000"
+      ],
+      [
+        "no-new-privileges",
+        true,
+        "NoNewPrivs=1"
+      ],
+      [
+        "seccomp-filter",
+        true,
+        "Seccomp=2"
+      ],
+      [
+        "loopback-only",
+        true,
+        "interfaces=lo"
+      ],
+      [
+        "no-route-out",
+        true,
+        "udp connect: Network is unreachable"
+      ],
+      [
+        "read-only /",
+        true,
+        "ro"
+      ],
+      [
+        "read-only /specimen",
+        true,
+        "ro"
+      ],
+      [
+        "read-only /harness",
+        true,
+        "ro"
+      ],
+      [
+        "read-only /probe",
+        true,
+        "ro"
+      ],
+      [
+        "mounted /evidence",
+        true,
+        "rw"
+      ],
+      [
+        "no-docker-socket",
+        true,
+        "none"
+      ]
+    ],
+    "ok": true
+  },
+  "probe": "/Users/daedalus/Projects/tools/worktrees/claude-code-skills-harvest-moon-v04/incubator/harvest-moon-workspace/probes/claudelive_bridge_in_sandbox.py",
+  "probe_sha256": "cab9628112eb0dc02b75f27ec9365544aeac5910433a9e8e395c1dd295a0f811",
+  "stage": "run",
+  "stderr": "",
+  "stdout": "LOCKS {\"locks\": [[\"not-root\", true, \"uid=10001 euid=10001\"], [\"no-capabilities\", true, \"CapEff=0000000000000000 CapPrm=0000000000000000 CapBnd=0000000000000000\"], [\"no-new-privileges\", true, \"NoNewPrivs=1\"], [\"seccomp-filter\", true, \"Seccomp=2\"], [\"loopback-only\", true, \"interfaces=lo\"], [\"no-route-out\", true, \"udp connect: Network is unreachable\"], [\"read-only /\", true, \"ro\"], [\"read-only /specimen\", true, \"ro\"], [\"read-only /harness\", true, \"ro\"], [\"read-only /probe\", true, \"ro\"], [\"mounted /evidence\", true, \"rw\"], [\"no-docker-socket\", true, \"none\"]], \"ok\": true}\n{\"browser-post: body (last line) refused for the token\": true, \"browser-post: no line accepted\": true, \"browser-post: one reply per line\": true, \"control ping answered\": true, \"wrong-token refused\": true}\n",
+  "timed_out": false,
+  "version": "0.1.0"
+}

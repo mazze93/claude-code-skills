@@ -39,6 +39,15 @@ MUTANTS = [
     ("table-row pipe exclusion", 'if rid == "R-PIPE-SH" and table_row and not _cell_pipes_to_shell(scan):', "if False:"),
     ("leading BOM exclusion", 'scan = line[1:] if n == 1 and line.startswith("\\ufeff") else line', "scan = line"),
     ("stdin-program -c exclusion", r"(?!\s+-c\b)(?!\s+[\w./-]+\.sh\b)", ""),
+    ("R-EXEC rule", '("R-EXEC", "exec", "high",', '("R-EXEC-OFF", "exec", "high",'),
+    ("R-SUBPROCESS rule", '("R-SUBPROCESS", "exec", "high",', '("R-SUBPROCESS-OFF", "exec", "high",'),
+    ("R-BIND-ALL rule", '("R-BIND-ALL", "network", "high",', '("R-BIND-ALL-OFF", "network", "high",'),
+    ("R-LISTEN socket-shaped arg", r"\.bind\s*\(\s*[(\d{]", r"\.bind\s*\("),
+    ("code-rule comment downgrade", "if rid in CODE_RULES and not is_md and COMMENT.match(line):", "if False:"),
+    ("leads skip Markdown", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if TEST_PATH.search(x[\"file\"]):"),
+    ("leads skip tests", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if is_markdown(x[\"file\"]):"),
+    ("leads severity floor", 'sev_at_least(x["severity"], "high"))):', 'sev_at_least(x["severity"], "info"))):'),
+    ("LEADS.md never clobbered", 'target = os.path.join(out, "LEADS.next.md")', "pass"),
     ("table cell pipe-to-shell", 'if rid == "R-PIPE-SH" and table_row and not _cell_pipes_to_shell(scan):',
      'if rid == "R-PIPE-SH" and table_row:'),
     ("CRLF frontmatter", '    text = text.replace("\\r\\n", "\\n")', '    pass'),
@@ -48,12 +57,24 @@ MUTANTS = [
      "            else:\n                total += st.st_size\n                fd"),
     ("archive caps before extract", "elif m.isfile() and (m.size > MAX_FILE or total + m.size > MAX_TOTAL):", "elif False:"),
     ("archive specials before extract", "if not (m.isfile() or m.isdir() or m.issym()):", "if False:"),
+    ("negated runner exclusion", 'if rid == "R-RUNNER" and all(', 'if False and all('),
+    ("negation must be all runners", "and all(NEGATED.search", "and any(NEGATED.search"),
+    ("bind-all address boundary", "(?<![\\d.])0\\.0\\.0\\.0(?!\\.?\\d)", "0\\.0\\.0\\.0"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
 
 def main():
     src = open(TOOL, encoding="utf-8").read()
+    # Control: the unmutated tool must pass, or every "killed" below is meaningless
+    # (found on the ableton-live plugin: a flaky test was "killing" mutants).
+    control = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", HERE],
+                             cwd=os.path.dirname(HERE), capture_output=True, text=True, timeout=300,
+                             env={**os.environ, "HARVEST_MOON_TOOL": TOOL})
+    if control.returncode != 0:
+        print("CONTROL FAILED: the unmutated tool is red; fix that first\n" + control.stderr[-2000:])
+        return 1
+    print("control  unmutated tool is green")
     survivors = 0
     for name, old, new in MUTANTS:
         if src.count(old) != 1:

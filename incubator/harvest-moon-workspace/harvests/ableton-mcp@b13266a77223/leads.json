@@ -1,0 +1,61 @@
+{
+  "commit": "b13266a772236970ee9b8b7610cbaae58e11863f",
+  "leads": [
+    {
+      "claim": "",
+      "commit": "b13266a772236970ee9b8b7610cbaae58e11863f",
+      "file": "MCP_Server/audio.py",
+      "id": "L-01",
+      "lines": [
+        72,
+        111
+      ],
+      "primitive": "starts another program",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-SUBPROCESS",
+      "sample": "proc = subprocess.run(",
+      "severity": "high",
+      "source": "https://github.com/ahujasid/ableton-mcp.git",
+      "standing": "unrun"
+    },
+    {
+      "claim": "",
+      "commit": "b13266a772236970ee9b8b7610cbaae58e11863f",
+      "file": "AbletonMCP_Remote_Script/__init__.py",
+      "id": "L-02",
+      "lines": [
+        569,
+        570
+      ],
+      "primitive": "opens a network port",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-LISTEN",
+      "sample": "self.server.bind((HOST, DEFAULT_PORT))",
+      "severity": "medium",
+      "source": "https://github.com/ahujasid/ableton-mcp.git",
+      "standing": "unrun"
+    },
+    {
+      "claim": "",
+      "commit": "b13266a772236970ee9b8b7610cbaae58e11863f",
+      "file": "MCP_Server/bundled_ableton_remote_script/AbletonMCP_init.py",
+      "id": "L-03",
+      "lines": [
+        569,
+        570
+      ],
+      "primitive": "opens a network port",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-LISTEN",
+      "sample": "self.server.bind((HOST, DEFAULT_PORT))",
+      "severity": "medium",
+      "source": "https://github.com/ahujasid/ableton-mcp.git",
+      "standing": "unrun"
+    }
+  ],
+  "source": "https://github.com/ahujasid/ableton-mcp.git",
+  "tool": "harvest-moon 0.4.0"
+}

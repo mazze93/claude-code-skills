@@ -1,0 +1,25 @@
+{
+  "commit": "63bf873c5f1063a67011c6665d892833fcd54701",
+  "leads": [
+    {
+      "claim": "",
+      "commit": "63bf873c5f1063a67011c6665d892833fcd54701",
+      "file": "midi-script/Socket.py",
+      "id": "L-01",
+      "lines": [
+        349,
+        350
+      ],
+      "primitive": "opens a network port",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-LISTEN",
+      "sample": "sock.bind((self._host, self._port))",
+      "severity": "medium",
+      "source": "https://github.com/leolabs/ableton-js.git",
+      "standing": "unrun"
+    }
+  ],
+  "source": "https://github.com/leolabs/ableton-js.git",
+  "tool": "harvest-moon 0.4.0"
+}

@@ -1,0 +1,63 @@
+{
+  "core_version": "0.1.0",
+  "ok": true,
+  "probe": "claudelive_bridge_in_sandbox",
+  "results": {
+    "browser-post": [
+      {
+        "error": "not JSON",
+        "id": null,
+        "ok": false
+      },
+      {
+        "error": "not JSON",
+        "id": null,
+        "ok": false
+      },
+      {
+        "error": "not JSON",
+        "id": null,
+        "ok": false
+      },
+      {
+        "error": "not JSON",
+        "id": null,
+        "ok": false
+      },
+      {
+        "error": "not JSON",
+        "id": null,
+        "ok": false
+      },
+      {
+        "error": "unauthorized",
+        "id": 1,
+        "ok": false
+      }
+    ],
+    "ping": [
+      {
+        "id": 1,
+        "ok": true,
+        "result": {
+          "pong": true,
+          "version": "0.1.0"
+        }
+      }
+    ],
+    "wrong-token": [
+      {
+        "error": "unauthorized",
+        "id": 1,
+        "ok": false
+      }
+    ]
+  },
+  "verdict": {
+    "browser-post: body (last line) refused for the token": true,
+    "browser-post: no line accepted": true,
+    "browser-post: one reply per line": true,
+    "control ping answered": true,
+    "wrong-token refused": true
+  }
+}

@@ -56,3 +56,42 @@
   finding in itself.
 - The first harvest's INVENTORY was regenerated under the final rules (154 masked, was 175). HARVEST.md
   is unchanged: its unit list came from the earlier run, and the tool never overwrites a judgement.
+
+## 2026-12-12 · Rejections become leads (Mazze's idea), and the first lead
+- **Decision:** harvest-moon v0.4 adds `leads`. High exec/network/supply findings plus every listener, from code files
+  (not Markdown, not tests), grouped by rule and file. leads.json is deterministic; LEADS.md is written once, with
+  rules of engagement: a lead is not a vulnerability, probe only our own local copy, specimen code never runs,
+  disclose privately, and nothing is filed without Mazze. Tests + mutants 33/33 with a control.
+- **First lead, opendining/ableton-mcp-server L-02** (eval/exec of socket input, no auth). Static read: handle()
+  keeps reading after a malformed line. Measured: `probes/cross_protocol_lines.py`, our own stand-in that never evaluates
+  anything, shows a browser-shaped POST body dispatched as its own JSON line, with and without a trailing newline;
+  both controls ok across 4 runs. Standing: robust for the transport chain. **Browser delivery is unrun**, so this
+  is not yet a drive-by claim.
+- **Contrast:** ahujasid's whole-buffer framing makes cross-protocol impossible (gone). ClaudeLive frames by line,
+  so the token is its only stop; a new test sends a browser-shaped POST and proves it is refused.
+
+## 2026-12-12 · Sandbox: the container template adapted, not adopted
+- **Kept from templates/secure-container-template:** the fixed non-root user (10001, nologin), the OCI labels,
+  and SHA-pinned CI actions (both incubator workflows now use the template's pins).
+- **Dropped:** gunicorn on 0.0.0.0, EXPOSE, the HTTP HEALTHCHECK and `pip install`. A sandbox serves nothing
+  and installs nothing, and `0.0.0.0` is the pattern R-BIND-ALL flags. pip and setuptools are removed in the
+  image, and the build fails if `import pip` still works.
+- **Added beyond the template:** the base is pinned by its multi-arch index digest
+  (python:3.11-slim@sha256:70328419…, 3.11 to match Live). The template pins only a tag; a matching fix there
+  is a separate PR for Mazze (MAX repo).
+- **Locks are measured from inside** (locks.py reads /proc and /sys), and `check` needs a control that opens
+  them. A check that can't fail proves nothing.
+- **Docker client:** an empty committed config (`sandbox/docker-client/`), so no credential helper or registry
+  login is ever read and pulls are anonymous. The endpoint comes from the current context's metadata. Side
+  effect: the buildx plugin is out of reach, so the build uses the legacy builder (deprecated, still honours
+  `--network none`).
+- **OrbStack kept stopping** about 30 s after `orb start` from a tool shell: the VM manager ran as a CLI child
+  and died with the command's process tree. Launch it with `open -g -a OrbStack` instead.
+- **Reverse:** delete `incubator/harvest-moon/sandbox/` and the image `harvest-moon-sandbox:0.1.0`.
+
+## 2026-12-12 · A sandbox escape probably reaches the home folder
+- Raised by a side agent, confirmed on this machine: `orb config show` has `machine.docker.isolated: false` and
+  no mounts list. Our `/Users/...` bind mounts work at all only because the VM sees the Mac.
+- So the sandbox stops ordinary hostile code, not a kernel exploit, and an exploit's landing zone is not
+  disposable. `limits` says so; `check` records the sharing state and warns. Isolating the docker machine is
+  Mazze's call (it changes every project's docker).
