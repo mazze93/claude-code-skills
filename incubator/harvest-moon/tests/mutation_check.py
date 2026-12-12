@@ -60,6 +60,10 @@ MUTANTS = [
     ("negated runner exclusion", 'if rid == "R-RUNNER" and all(', 'if False and all('),
     ("negation must be all runners", "and all(NEGATED.search", "and any(NEGATED.search"),
     ("bind-all address boundary", "(?<![\\d.])0\\.0\\.0\\.0(?!\\.?\\d)", "0\\.0\\.0\\.0"),
+    ("private-first: public refused", '    if vis != "PRIVATE":\n        raise SystemExit', '    if False:\n        raise SystemExit'),
+    ("private-first: unremoted refused", "    if not m:\n        raise SystemExit(f\"refusing {out}", "    if False:\n        raise SystemExit(f\"refusing {out}"),
+    ("private-first: leads guarded", "def leads(out):\n    private_destination(out)\n", "def leads(out):\n"),
+    ("private-first: quarantine guarded", "def quarantine(source, out, ref=None):\n    private_destination(out)\n", "def quarantine(source, out, ref=None):\n"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 

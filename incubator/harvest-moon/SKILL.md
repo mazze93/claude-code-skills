@@ -26,12 +26,12 @@ python3 -I harvest_moon.py self-test
 
 ```sh
 python3 -I harvest_moon.py run https://github.com/OWNER/REPO.git --ref <full-sha> \
-  --out incubator/harvest-moon-workspace/harvests/<name>@<sha12> --ours skills
+  --out ~/Projects/skills/claude-plugins-private/research/harvest-moon-workspace/harvests/<name>@<sha12> --ours skills
 ```
 
 ```sh
 python3 -I harvest_moon.py sweep ~/.agents/skills --lock ~/.agents/.skill-lock.json \
-  --out incubator/harvest-moon-workspace/harvests/sweep-<folder>-<date>
+  --out ~/Projects/skills/claude-plugins-private/research/harvest-moon-workspace/harvests/sweep-<folder>-<date>
 ```
 
 The stages can also run one at a time: `quarantine`, `inventory [--fail-on high]`,
@@ -47,9 +47,13 @@ The stages can also run one at a time: `quarantine`, `inventory [--fail-on high]
 | sandbox (`sandbox/sandbox.py`) | `<evidence>/`, `<evidence>.run.json` | Runs a probe against a specimen in an OrbStack container: no network, read-only, no capabilities, non-root, digest-pinned image. `locks.py` proves 12 locks from inside first; `check` has a network-on control. See `sandbox.py limits`. |
 | advisories (`advisories.py`) | `raw/`, `FETCH.json`, `advisories.json`, `ADVISORIES.md` | The fleet's open Dependabot alerts as leads, with a per-CWE variant-hunt hint. GET-only. **Refuses any destination that is not a GitHub-confirmed private repo or outside git.** |
 
-**Where records go.** This repo is public. Leads about third-party code and anything
-naming private repos' vulnerabilities belong in the private container
-(`projects-workspace/docs/audits/`), never under `incubator/harvest-moon-workspace/`.
+**Where records go: private first (house style rule 15).** This repo is public. Every
+record about third-party code (harvests, inventories, leads, probes, sandbox runs) goes to
+`mazze93/claude-plugins-private`, under `research/harvest-moon-workspace/`. Fleet advisory
+ledgers go to the private container (`projects-workspace/docs/audits/`). The tools enforce
+this: `quarantine`, `harvest`, `leads`, `sweep`, sandbox `run`/`check` and `advisories fetch`
+refuse any destination inside a repo GitHub doesn't report as PRIVATE. Records were
+committed here once by mistake (2026-12-12); they moved, but public history keeps them.
 
 Commit `MANIFEST.json`, `INVENTORY.md` and `HARVEST*.md`. Never commit `specimen/` or
 `INVENTORY.json`: they are third-party text, and quarantine regenerates them exactly
@@ -110,7 +114,7 @@ python3 -m unittest discover -s tests -v
 python3 -I tests/mutation_check.py
 ```
 
-## Evidence (in `incubator/harvest-moon-workspace/`)
+## Evidence (private: `claude-plugins-private/research/harvest-moon-workspace/`)
 
 - **First harvest**, GoogleChrome/modern-web-guidance @583b65a. Three rule classes corrected
   (logical OR, fenced HTML comments, technical "MANDATORY:"). After the fix every high finding is
