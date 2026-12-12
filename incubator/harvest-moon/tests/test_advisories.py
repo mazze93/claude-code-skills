@@ -177,6 +177,15 @@ class Ledger(unittest.TestCase):
         self.assertIn("o/b: HTTP 403", md)
         self.assertIn("stays in a private repo", md)
 
+    def test_stale_raw_from_an_earlier_fetch_is_ignored(self):
+        out = self.make({"o/a": [alert()], "o/b": [alert(ghsa="GHSA-old", package="old")]})
+        gh = FakeGh(alerts={"o/a": [alert()]}, unavailable={"o/b"})     # o/b now unreadable
+        with contextlib.redirect_stdout(io.StringIO()):
+            adv.fetch(out, ["o/a", "o/b"], run=gh)
+            rows = adv.ledger(out)
+        self.assertTrue(os.path.exists(os.path.join(out, "raw", "o__b.jsonl")))   # stale file still there
+        self.assertEqual([r["ghsa"] for r in rows], ["GHSA-aaaa"])
+
     def test_case_variant_hint(self):
         self.assertIn("st_dev", adv.hunt_for(["CWE-178"]))
 

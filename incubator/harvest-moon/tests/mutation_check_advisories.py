@@ -30,6 +30,8 @@ MUTANTS = [
      '(r["ghsa"], r["package"])'),
     ("scopes unioned", '            r["scope"].add(a.get("scope") or "unknown")\n', ""),
     ("ADVISORIES.md write-once", '        target = os.path.join(out, "ADVISORIES.next.md")', "        pass"),
+    ("FETCH.json is the authority", 'for slug in sorted(k for k, v in status.items() if "open" in v):',
+     'for slug in sorted(n[:-6].replace("__", "/", 1) for n in os.listdir(raw) if n.endswith(".jsonl")):'),
     ("CWE hunt hints", "    hints = [HUNT[c] for c in cwes if c in HUNT]", "    hints = []"),
 ]
 
