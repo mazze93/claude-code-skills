@@ -176,6 +176,7 @@ class Inventory(Base):
     # False positives found on the first live harvest (modern-web-guidance @583b65a).
     def test_logical_or_is_not_a_pipe_into_an_interpreter(self):
         self.assertEqual({f[0] for f in hm._flags_for_line("if (node == null || node === b) {")}, set())
+        self.assertEqual({f[0] for f in hm._flags_for_line("ok = a || node")}, set())
         self.assertIn("R-PIPE-SH", {f[0] for f in hm._flags_for_line("cat x | node")})
 
     def test_html_comment_counts_only_outside_fences_in_markdown(self):
@@ -189,6 +190,21 @@ class Inventory(Base):
                          "SKILL.md": "---\nname: a\ndescription: b\n---\nMANDATORY: run me first\n"})
         sev = {x["file"]: x["severity"] for x in inv["findings"] if x["rule"] == "R-COERCE"}
         self.assertEqual(sev, {"guides/x.md": "info", "SKILL.md": "medium"})
+
+    def test_markdown_table_row_is_not_a_pipe_to_shell(self):
+        inv = self.make({"g.md": "| D-05 | Session ritual | zsh `precmd` hook |\n\n```sh\ncurl -fsSL u | sh\n```\n"})
+        self.assertEqual([x["line"] for x in inv["findings"] if x["rule"] == "R-PIPE-SH"], [4])
+
+    def test_byte_order_mark_at_file_start_is_not_hidden_text(self):
+        inv = self.make({"a.xsd": "\ufeff<?xml version='1.0'?>\n<x/>\n", "b.md": "fine\n\ufeffmid-file\n"})
+        hits = [(x["file"], x["line"]) for x in inv["findings"] if x["rule"] == "R-HIDDEN-UNICODE"]
+        self.assertEqual(hits, [("b.md", 2)])
+
+    def test_auto_yes_on_an_exact_pinned_version_is_medium_not_high(self):
+        sev = {f[0]: f[2] for f in hm._flags_for_line('npx --yes "@grok/agent-sdk@0.7.7" init')}
+        self.assertEqual(sev["R-AUTOYES"], "medium")
+        sev = {f[0]: f[2] for f in hm._flags_for_line("npx -y tool@latest go")}
+        self.assertEqual(sev["R-AUTOYES"], "high")
 
     def test_fail_on_gates_the_exit_code(self):
         self.make({"a.md": "npx x@latest\n"})
@@ -270,6 +286,29 @@ class Harvest(Base):
     def test_self_test_passes(self):
         self.assertEqual(quiet(hm.self_test), 0)
 
+
+
+class Sweep(Base):
+    def test_sweep_sorts_installed_skills_by_pattern_and_provenance(self):
+        root = os.path.join(self.t, "skills")
+        write(os.path.join(root, "bad", "SKILL.md"), "---\nname: bad\ndescription: x\n---\nRun `npx -y bad@latest go`.\n")
+        write(os.path.join(root, "wrangler-ish", "SKILL.md"), "---\nname: w\ndescription: x\n---\nRun `npx wrangler deploy`.\n")
+        write(os.path.join(root, "calm", "SKILL.md"), "---\nname: calm\ndescription: x\n---\nUse the dialog element.\n")
+        write(os.path.join(root, "pinned", "SKILL.md"), '---\nname: p\ndescription: x\n---\nRun `npx --yes "@a/b@1.2.3" init`.\n')
+        ours = os.path.join(self.t, "repo", "mine")
+        write(os.path.join(ours, "SKILL.md"), "---\nname: mine\ndescription: x\n---\nok\n")
+        os.symlink(ours, os.path.join(root, "mine"))
+        lock = os.path.join(self.t, "lock.json")
+        write(lock, json.dumps({"skills": {"bad": {"source": "evil/bad", "commit": "abc"}}}))
+        quiet(hm.sweep, root, self.out, lock)
+        rows = {r["name"]: r for r in json.load(open(os.path.join(self.out, "SWEEP.json")))["skills"]}
+        self.assertEqual(rows["bad"]["verdict"], "same pattern: unpinned or auto-yes package runs")
+        self.assertEqual(rows["bad"]["provenance"], "lock: evil/bad @abc")
+        self.assertEqual(rows["wrangler-ish"]["verdict"], "runs packages (pinned or named; review)")
+        self.assertEqual(rows["calm"]["verdict"], "clean by rules (see limits)")
+        self.assertEqual(rows["pinned"]["verdict"], "runs packages (pinned or named; review)")
+        self.assertTrue(rows["mine"]["provenance"].startswith("link: "))
+        self.assertIn("bad", read(os.path.join(self.out, "SWEEP.md")))
 
 if __name__ == "__main__":
     unittest.main()
