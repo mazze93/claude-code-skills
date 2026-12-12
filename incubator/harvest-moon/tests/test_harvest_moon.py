@@ -470,3 +470,67 @@ class BugbotPR51(unittest.TestCase):
             self.assertNotIn("R-BIND-ALL", ids(line), line)
         for line in ('s.bind(("0.0.0.0", 80))', "listen 0.0.0.0:8080", "HOST=0.0.0.0", "binds to 0.0.0.0."):
             self.assertIn("R-BIND-ALL", ids(line), line)
+
+
+def _fake(vis="PRIVATE", origin="https://github.com/o/r.git"):
+    import subprocess as sp
+
+    def run(argv, timeout=30):
+        if argv[:2] == ["git", "-C"]:
+            return sp.CompletedProcess(argv, 0 if origin else 1, (origin or "") + "\n", "")
+        if argv[:3] == ["gh", "repo", "view"]:
+            return sp.CompletedProcess(argv, 0 if vis else 1, (vis or "") + "\n", "")
+        raise AssertionError(argv)
+    return run
+
+
+class PrivateFirst(unittest.TestCase):
+    """Third-party research goes to a private repo first (rule 15)."""
+
+    def repo(self):
+        t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, t, True)
+        os.makedirs(os.path.join(t, ".git"))
+        return t
+
+    def test_outside_git_and_private_allowed(self):
+        t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, t, True)
+        self.assertEqual(hm.private_destination(os.path.join(t, "new", "out")), "outside git")
+        self.assertIn("private repo o/r", hm.private_destination(os.path.join(self.repo(), "out"), _fake()))
+
+    def test_public_unknown_or_unremoted_refused(self):
+        for run in (_fake("PUBLIC"), _fake("INTERNAL"), _fake(None), _fake(origin=None),
+                    _fake(origin="https://gitlab.com/o/r.git")):
+            with self.assertRaises(SystemExit):
+                hm.private_destination(os.path.join(self.repo(), "out"), run)
+
+    def test_every_writing_stage_is_guarded(self):
+        import inspect
+        for fn in (hm.quarantine, hm.harvest, hm.leads, hm.sweep):
+            first = inspect.getsource(fn).split("\n")[1].strip()
+            self.assertEqual(first, "private_destination(out)", fn.__name__)
+
+    def test_three_copies_of_the_guard_agree(self):
+        import importlib.util as iu
+        base = os.path.dirname(TOOL)
+        mods = []
+        for name, rel in (("adv", "advisories.py"), ("sb", "sandbox/sandbox.py")):
+            spec = iu.spec_from_file_location(name, os.path.join(base, rel))
+            m = iu.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            mods.append(m)
+        adv, sb = mods
+        cases = [_fake(), _fake("PUBLIC"), _fake(None), _fake(origin=None)]
+        for run in cases:
+            d = os.path.join(self.repo(), "out")
+            verdicts = []
+            for call, exc in ((lambda: hm.private_destination(d, run), SystemExit),
+                              (lambda: sb.private_destination(d, run), sb.Refused),
+                              (lambda: adv.check_destination(d, run), adv.Refused)):
+                try:
+                    call()
+                    verdicts.append("ok")
+                except exc:
+                    verdicts.append("refused")
+            self.assertEqual(len(set(verdicts)), 1, verdicts)

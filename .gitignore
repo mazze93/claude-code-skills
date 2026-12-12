@@ -4,3 +4,8 @@ __pycache__/
 
 # claude plugin eval run output (reports, traces) — local only
 plugins/*/evals/results/
+
+# Third-party security research lives in the private repo first (house style rule 15):
+# mazze93/claude-plugins-private, research/. Never commit these here again.
+incubator/harvest-moon-workspace/
+incubator/ableton-live-workspace/
