@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - [x] 3. Design from the ledger
 - [x] 4. Build: Remote Script (core + shell), stdio MCP server, installer, skill. 29 tests; mutation check 22/22 with an unmutated control (the control caught a flaky test and two tests that guarded nothing)
 - [ ] 5. GATE: install into Live (Mazze)
-- [ ] 6. Draft PR
+- [x] 6. Draft PR #47 (base skills/harvest-moon)
 
 ## To resume
 Worktree `~/Projects/tools/worktrees/claude-code-skills-ableton-live`, branch `plugins/ableton-live`
