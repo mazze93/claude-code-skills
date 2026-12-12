@@ -57,6 +57,11 @@ A failure is something you recover from, not something the tool learns from.
     only the first reply line, a false positive on "no npx/uvx", a stopped daemon reported
     as a missing image, OrbStack not staying up, and a merged command absent from the
     checkout Mazze actually runs.
+15. **Private first.** Security research on anyone else's code (harvests, leads, probes,
+    advisories) is written to a private repo first, enforced by the tools, not by memory.
+    It reaches a public repo only after Mazze signs off and disclosure is settled. Learned
+    the hard way: on 2026-12-12 our notes on a third party's unauthenticated exec endpoint
+    were merged into this public repo before its maintainer had been told.
 
 ## Not the size that matters
 
