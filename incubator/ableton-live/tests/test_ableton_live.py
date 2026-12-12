@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -388,3 +389,38 @@ class Compatibility(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TokenToctou(unittest.TestCase):
+    """CWE-367 variant found by the advisories hunt: judge the opened file, not the path."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_no_path_check_before_open(self):
+        d = make_state(self.tmp)
+        with mock.patch.object(core.os, "lstat", side_effect=AssertionError("path checked separately")):
+            self.assertEqual(core.read_token(d), TOKEN)
+
+    def test_fifo_token_refused_without_hanging(self):
+        d = os.path.join(self.tmp, "state")
+        os.makedirs(d)
+        fifo = os.path.join(d, "token")
+        os.mkfifo(fifo, 0o600)
+        result = []
+        t = threading.Thread(target=lambda: result.append(core.read_token(d)), daemon=True)
+        t.start()
+        t.join(2)
+        if t.is_alive():
+            # unblock the reader so the daemon thread can finish, then fail
+            os.close(os.open(fifo, os.O_WRONLY | os.O_NONBLOCK))
+            self.fail("read_token blocked on a FIFO (would hang Live's main thread)")
+        self.assertEqual(result, [None])
+
+    def test_symlink_to_good_token_refused_at_open(self):
+        real = make_state(os.path.join(self.tmp, "real"))
+        d = os.path.join(self.tmp, "state")
+        os.makedirs(d)
+        os.symlink(os.path.join(real, "token"), os.path.join(d, "token"))
+        self.assertIsNone(core.read_token(d))

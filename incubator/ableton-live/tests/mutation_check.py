@@ -23,7 +23,9 @@ MUTANTS = [
     ("unknown command refused", CORE, "    if cmd not in COMMANDS:\n        return err(", "    if False:\n        return err("),
     ("arguments checked", CORE, "        _check_object(args, schema, cmd)\n", ""),
     ("token file owner-only", CORE, "if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o077:", "if not stat.S_ISREG(st.st_mode):"),
-    ("token file not followed through a link", CORE, "        st = os.lstat(path)", "        st = os.stat(path)"),
+    ("token file not followed through a link", CORE, "os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK", "os.O_RDONLY | os.O_NONBLOCK"),
+    ("token FIFO cannot block", CORE, "os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK", "os.O_RDONLY | os.O_NOFOLLOW"),
+    ("token judged by the open fd (CWE-367)", CORE, "        st = os.fstat(fh.fileno())", "        st = os.lstat(path)"),
     ("token minimum length", CORE, "MIN_TOKEN_LEN = 32", "MIN_TOKEN_LEN = 0"),
     ("fails closed without a token", CORE, "        if not self.token:\n            self.log(", "        if False:\n            self.log("),
     ("oversize line refused", CORE, "if len(c.inbuf) > MAX_LINE and", "if False and"),
@@ -52,8 +54,12 @@ def run_copy(edit=None):
             rel, text = edit
             with open(os.path.join(copy, rel), "w", encoding="utf-8") as fh:
                 fh.write(text)
-        return subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", os.path.join(copy, "tests")],
-                              cwd=copy, capture_output=True, text=True, timeout=300)
+        try:
+            return subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", os.path.join(copy, "tests")],
+                                  cwd=copy, capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            # A hang is a red result, not a crash of the checker.
+            return subprocess.CompletedProcess([], 124, "", "timed out")
 
 
 def main():

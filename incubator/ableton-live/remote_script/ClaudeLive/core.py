@@ -40,14 +40,20 @@ def read_token(state_dir):
     """The token, or None. Refuses a symlink, a non-regular file, a file anyone
     but the owner can read or write, and a token shorter than MIN_TOKEN_LEN."""
     path = os.path.join(state_dir, "token")
+    # Open once and judge the open file (fstat), not the path: an lstat-then-open
+    # pair can be raced by swapping the file in between (CWE-367, found by the
+    # harvest-moon advisories hunt, 2026-12-12). O_NOFOLLOW refuses a symlink at
+    # open; O_NONBLOCK keeps a FIFO from hanging Live's main thread.
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK   # both exist on macOS, Live's only host
     try:
-        st = os.lstat(path)
+        fd = os.open(path, flags)
     except OSError:
         return None
-    if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o077:
-        return None
-    with open(path, encoding="ascii", errors="replace") as fh:
-        token = fh.read(4096).strip()
+    with os.fdopen(fd, "rb") as fh:
+        st = os.fstat(fh.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o077:
+            return None
+        token = fh.read(4096).decode("ascii", "replace").strip()
     return token if len(token) >= MIN_TOKEN_LEN else None
 
 
