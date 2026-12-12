@@ -21,6 +21,7 @@ repo registered in WORKSPACE.md (found at <root> or above), or one in a
 sentence that names `mazze93/<repo>`, is checked inside that repo, not this
 one. If that repo isn't cloned here the token is listed under
 `cross_repo_unverified`, never silently dropped and never called dead.
+Text mode does not label that file clean while any of those tokens remain.
 A `...` placeholder (`bench/results/...`) is checked by its concrete prefix."""
 import glob
 import json
@@ -212,11 +213,16 @@ def main(argv):
             continue
         tag = f", dated {f['date']}" if f["date"] else ""
         print(f"\n## {escape(f['path'])}  ({f['lines']} lines{tag})")
-        print("   clean" if not f["issues"]
-              else "\n".join(f"   - {issue_text(i)}" for i in f["issues"]))
-        if f.get("cross_repo_unverified"):
+        # Unchecked cross-repo refs are findings. An empty issues list is
+        # clean only when nothing was left unchecked.
+        unverified = f.get("cross_repo_unverified") or []
+        if f["issues"]:
+            print("\n".join(f"   - {issue_text(i)}" for i in f["issues"]))
+        elif not unverified:
+            print("   clean")
+        if unverified:
             print("   · cross-repo refs not checked (repo not cloned here): "
-                  + ", ".join(escape(t) for t in f["cross_repo_unverified"]))
+                  + ", ".join(escape(t) for t in unverified))
     home_claude = os.path.expanduser("~/.claude/CLAUDE.md")
     print(f"\n## ~/.claude/CLAUDE.md: {'EXISTS' if os.path.exists(home_claude) else 'MISSING — critical, reconstruct it'}")
 

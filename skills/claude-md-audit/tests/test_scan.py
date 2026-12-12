@@ -248,6 +248,22 @@ class DeadPathCompleteness(Base):
         self.assertEqual(f["issues"], [])
         self.assertEqual(f["cross_repo_unverified"], ["docs/x.md", "ghost/src/y.ts"])
 
+    def test_text_mode_does_not_label_unverified_only_file_clean(self):
+        # Text mode printed "clean" whenever issues was empty, then the
+        # cross-repo line anyway. A file whose only findings are unchecked
+        # refs must not be labeled clean.
+        self.registry([("ghost", os.path.join(self.tmp, "ghost"))])
+        write(os.path.join(self.root, "CLAUDE.md"),
+              "See `mazze93/elsewhere`, `docs/x.md`. And `ghost/src/y.ts`.\n")
+        out = subprocess.run(["python3", "-I", SCAN, self.root], capture_output=True,
+                             text=True, env={**os.environ, "HOME": self.home},
+                             timeout=20).stdout
+        body = out.split("## ~/.claude/CLAUDE.md")[0]
+        self.assertNotIn("clean", body)
+        self.assertIn(
+            "   · cross-repo refs not checked (repo not cloned here): docs/x.md, ghost/src/y.ts\n",
+            body)
+
     def test_owner_slug_is_a_repo_name_even_when_owner_is_registered(self):
         # WORKSPACE.md registers the profile-README repo as `meta/mazze93`, so
         # `mazze93/checkmate` resolved as a path inside it and read as dead.
