@@ -275,10 +275,12 @@ def ledger(out):
     with open(os.path.join(out, "FETCH.json"), encoding="utf-8") as fh:
         status = json.load(fh)["repos"]
     alerts_by_repo = {}
-    for name in sorted(os.listdir(raw)):
-        if name.endswith(".jsonl"):
-            with open(os.path.join(raw, name), encoding="utf-8") as fh:
-                alerts_by_repo[name[:-6].replace("__", "/", 1)] = [json.loads(l) for l in fh if l.strip()]
+    # FETCH.json is the authority on what this run read. A raw file left by an
+    # earlier fetch, for a repo now unavailable or dropped, must not count
+    # (Bugbot PR #52: stale raw files poisoned the ledger).
+    for slug in sorted(k for k, v in status.items() if "open" in v):
+        with open(os.path.join(raw, slug.replace("/", "__") + ".jsonl"), encoding="utf-8") as fh:
+            alerts_by_repo[slug] = [json.loads(l) for l in fh if l.strip()]
     rows = group(alerts_by_repo)
     with open(os.path.join(out, "advisories.json"), "w", encoding="utf-8") as fh:
         json.dump(rows, fh, indent=2, sort_keys=True)
