@@ -206,6 +206,15 @@ class Inventory(Base):
         sev = {f[0]: f[2] for f in hm._flags_for_line("npx -y tool@latest go")}
         self.assertEqual(sev["R-AUTOYES"], "high")
 
+    def test_code_rules_on_a_comment_line_are_info(self):
+        # ahujasid/ableton-mcp @b13266a: "# Loopback, not 0.0.0.0." explains the safe choice.
+        inv = self.make({"s.py": "# Loopback, not 0.0.0.0. Never exec(x) here.\nsock.bind(('0.0.0.0', 1))\n",
+                         "a.js": "// eval(x) is banned\n"})
+        sev = sorted((x["file"], x["line"], x["rule"], x["severity"]) for x in inv["findings"]
+                     if x["rule"] in ("R-BIND-ALL", "R-EXEC"))
+        self.assertEqual(sev, [("a.js", 1, "R-EXEC", "info"), ("s.py", 1, "R-BIND-ALL", "info"),
+                               ("s.py", 1, "R-EXEC", "info"), ("s.py", 2, "R-BIND-ALL", "high")])
+
     def test_fail_on_gates_the_exit_code(self):
         self.make({"a.md": "npx x@latest\n"})
         self.assertEqual(quiet(hm.inventory, self.out, "high"), 1)

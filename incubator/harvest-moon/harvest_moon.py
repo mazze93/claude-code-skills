@@ -153,6 +153,8 @@ HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff
 URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
 URL_FULL = re.compile(r"https?://\S+")
 PINNED = re.compile(r"@\d+(?:\.\d+){1,2}\b")
+CODE_RULES = {"R-EXEC", "R-SUBPROCESS", "R-BIND-ALL", "R-LISTEN"}
+COMMENT = re.compile(r"^\s*(?:#|//|/?\*)")
 SPDX = re.compile(r"SPDX-License-Identifier:\s*([\w.+-]+)")
 LICENSE_FILE = re.compile(r"^(?:LICEN[CS]E|COPYING|NOTICE)(?:\.[A-Za-z]+)?$", re.I)
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
@@ -410,6 +412,10 @@ def inventory(out, fail_on=None):
             for rid, cat, sev, why in _flags_for_line(scan):
                 if rid == "R-PIPE-SH" and table_row:        # Markdown table pipes, not a command
                     continue
+                # A code rule on a comment line describes code; it isn't code. ahujasid's
+                # "# Loopback, not 0.0.0.0." read as binding every interface (@b13266a).
+                if rid in CODE_RULES and not is_md and COMMENT.match(line):
+                    sev, why = "info", why + " (in a comment)"
                 # An HTML comment hides text only where Markdown renders it: outside
                 # code fences, in a Markdown file. In example code it is visible.
                 if rid == "R-HTML-COMMENT" and (not is_md or in_fence):
