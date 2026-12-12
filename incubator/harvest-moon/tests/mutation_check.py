@@ -14,11 +14,11 @@ TOOL = os.path.join(os.path.dirname(HERE), "harvest_moon.py")
 
 # (name, exact source text, replacement). Each text must occur exactly once.
 MUTANTS = [
-    ("tar data filter", 'tf.extractall(dest, filter="data")', 'tf.extractall(dest, filter="fully_trusted")'),
+    ("tar data filter", 'tf.extractall(dest, members=keep, filter="data")', 'tf.extractall(dest, members=keep, filter="fully_trusted")'),
     ("symlink removal", "                os.unlink(p)\n                continue\n            if name in dirnames:",
                         "                continue\n            if name in dirnames:"),
     ("exec-bit strip", "            os.chmod(p, 0o444)", "            pass"),
-    ("size cap", "if st.st_size > MAX_FILE or", "if False and st.st_size > MAX_FILE or"),
+    ("size cap", "            if st.st_size > MAX_FILE or", "            if False and st.st_size > MAX_FILE or"),
     ("https-only git", 'if not url.startswith("https://"):', 'if False:'),
     ("git hooks off", '"core.hooksPath=" + os.devnull, ', ''),
     ("overwrite refusal", 'if os.path.exists(out) and os.listdir(out):\n        raise SystemExit(f"quarantine:',
@@ -36,7 +36,7 @@ MUTANTS = [
     ("sweep same-pattern verdict", 'if high & {"R-UNPINNED", "R-AUTOYES"}:', "if False:"),
     ("URLs blanked before rules", 'bare = URL_FULL.sub(" ", line)', "bare = line"),
     ("pinned auto-yes downgrade", 'if rid == "R-AUTOYES" and PINNED.search(bare)', "if False and PINNED.search(bare)"),
-    ("table-row pipe exclusion", 'if rid == "R-PIPE-SH" and table_row:', "if False:"),
+    ("table-row pipe exclusion", 'if rid == "R-PIPE-SH" and table_row and not _cell_pipes_to_shell(scan):', "if False:"),
     ("leading BOM exclusion", 'scan = line[1:] if n == 1 and line.startswith("\\ufeff") else line', "scan = line"),
     ("stdin-program -c exclusion", r"(?!\s+-c\b)(?!\s+[\w./-]+\.sh\b)", ""),
     ("R-EXEC rule", '("R-EXEC", "exec", "high",', '("R-EXEC-OFF", "exec", "high",'),
@@ -48,6 +48,15 @@ MUTANTS = [
     ("leads skip tests", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if is_markdown(x[\"file\"]):"),
     ("leads severity floor", 'sev_at_least(x["severity"], "high"))):', 'sev_at_least(x["severity"], "info"))):'),
     ("LEADS.md never clobbered", 'target = os.path.join(out, "LEADS.next.md")', "pass"),
+    ("table cell pipe-to-shell", 'if rid == "R-PIPE-SH" and table_row and not _cell_pipes_to_shell(scan):',
+     'if rid == "R-PIPE-SH" and table_row:'),
+    ("CRLF frontmatter", '    text = text.replace("\\r\\n", "\\n")', '    pass'),
+    ("copy refuses specials first", '            elif not stat.S_ISREG(st.st_mode):\n                refused.append({"path": rel, "reason": "not a regular file"})\n            elif st.st_size',
+     '            elif False:\n                pass\n            elif st.st_size'),
+    ("copy caps before read", "            elif st.st_size > MAX_FILE or total + st.st_size > MAX_TOTAL:\n                refused.append({\"path\": rel, \"reason\": \"over size cap\", \"size\": st.st_size})\n            else:\n                total += st.st_size\n                fd",
+     "            else:\n                total += st.st_size\n                fd"),
+    ("archive caps before extract", "elif m.isfile() and (m.size > MAX_FILE or total + m.size > MAX_TOTAL):", "elif False:"),
+    ("archive specials before extract", "if not (m.isfile() or m.isdir() or m.issym()):", "if False:"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
