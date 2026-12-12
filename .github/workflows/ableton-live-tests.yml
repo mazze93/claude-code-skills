@@ -1,0 +1,25 @@
+name: ableton-live plugin tests and mutation check
+on:
+  pull_request:
+    paths:
+      - 'incubator/ableton-live/**'
+      - '.github/workflows/ableton-live-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ableton-live:
+    runs-on: macos-latest   # the plugin targets macOS paths and Live's loopback socket behaviour
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'   # Live 12 embeds 3.11; the Remote Script must run on it
+      - name: Unit, wire, MCP and installer tests
+        working-directory: incubator/ableton-live
+        run: python3 -m unittest discover -s tests -v
+      - name: Mutation check (with unmutated control)
+        working-directory: incubator/ableton-live
+        run: python3 -I tests/mutation_check.py
