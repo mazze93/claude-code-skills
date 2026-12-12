@@ -1,13 +1,13 @@
 # harvest-moon — checkpoint
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 - [x] 0. Global install backed up (768 entries, checksum ok) and removed. Lock entry dropped.
 - [x] 1. Scaffold + container INTENTS row (projects-workspace 4621735)
 - [x] 2. harvest_moon.py: limits, self-test, quarantine, inventory, harvest, run
 - [x] 3. Tests: 21 unit tests; mutation check 13/13 guards killed
 - [x] 4. First harvest: modern-web-guidance @583b65a. v0.1 probe INCONCLUSIVE, v0.2 ledger: 5 proposed, 1 withdrawn; blind v0.2 review pending
-- [ ] 5. SKILL.md, CI, CHANGELOG, incubator README
+- [x] 5. SKILL.md, HOUSE-STYLE.md (proposed), CI workflow, CHANGELOG, incubator README
 - [ ] 6. PR + house-style proposal
 
 - [x] 4b. Sweep of ~/.agents/skills: 3 critical, 2 same pattern, confirmed by reading; no removals (Mazze's call)

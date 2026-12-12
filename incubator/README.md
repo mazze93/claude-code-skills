@@ -10,6 +10,7 @@ waits here. The storefront and the bootstrap do not read this directory.
 | Skill | State | Evidence |
 |---|---|---|
 | `backwalk` | Iteration 1 run and reviewed. **No measured benefit yet.** | `backwalk-workspace/iteration-1/` |
+| `harvest-moon` | Built and used once on a subject, once as a sweep. **Ranking probe INCONCLUSIVE** (8/25 ranked vs 1/5 control). | `harvest-moon-workspace/` |
 | `anti-patterns` | Drafted. 2 of 6 iteration-1 runs landed; the rest hit a usage limit. | `anti-patterns-workspace/iteration-1/` |
 
 ### backwalk
