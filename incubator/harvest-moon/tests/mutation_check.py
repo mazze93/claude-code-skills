@@ -39,6 +39,10 @@ MUTANTS = [
     ("table-row pipe exclusion", 'if rid == "R-PIPE-SH" and table_row:', "if False:"),
     ("leading BOM exclusion", 'scan = line[1:] if n == 1 and line.startswith("\\ufeff") else line', "scan = line"),
     ("stdin-program -c exclusion", r"(?!\s+-c\b)(?!\s+[\w./-]+\.sh\b)", ""),
+    ("R-EXEC rule", '("R-EXEC", "exec", "high",', '("R-EXEC-OFF", "exec", "high",'),
+    ("R-SUBPROCESS rule", '("R-SUBPROCESS", "exec", "high",', '("R-SUBPROCESS-OFF", "exec", "high",'),
+    ("R-BIND-ALL rule", '("R-BIND-ALL", "network", "high",', '("R-BIND-ALL-OFF", "network", "high",'),
+    ("R-LISTEN socket-shaped arg", r"\.bind\s*\(\s*[(\d{]", r"\.bind\s*\("),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 

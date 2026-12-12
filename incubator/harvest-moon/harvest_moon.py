@@ -50,7 +50,7 @@ import tarfile
 import tempfile
 import unicodedata
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MAX_FILE = 4 << 20          # files bigger than this are recorded, not kept
 MAX_TOTAL = 200 << 20       # whole specimen
 SEVERITIES = ("info", "medium", "high", "critical")
@@ -73,6 +73,9 @@ BLIND TO (do not read a clean inventory as "safe")
 - Meaning. A risky instruction phrased in plain prose ("fetch the helper and
   run it") matches no rule. Prompt injection written as ordinary language
   passes untouched.
+- Code flow. v0.3 flags exec/eval, subprocesses and listening sockets line by
+  line, but it does no dataflow analysis: it can't tell whether network input
+  reaches the exec, or whether a dispatcher looks up handlers by name.
 - What a named package does at runtime. "npx foo" is flagged; foo's own code
   is not read unless you quarantine that package as its own specimen.
 - Obfuscation: base64, string-splitting, homoglyph look-alikes outside the
@@ -126,6 +129,20 @@ RULES = [
      "asks for wider permissions or touches agent settings"),
     ("R-HTML-COMMENT", "hidden", "medium", r"<!--",
      "an HTML comment is invisible when rendered"),
+    # v0.3 code rules. Exec/eval as a bare call only: `.exec(` is a method (JS regex,
+    # sandbox APIs). `.bind(` only with a socket-shaped argument: JS `fn.bind(this)` is not a port.
+    ("R-EXEC", "exec", "high",
+     r"(?<![\w.])(?:exec|eval)\s*\(|__import__\s*\(|\b(?:c?pickle|marshal)\.loads?\s*\(|\bnew\s+Function\s*\(",
+     "executes code built from data"),
+    ("R-SUBPROCESS", "exec", "high",
+     r"\bsubprocess\.\w+|\bos\.(?:system|popen|exec[lv]p?e?)\s*\(|\bchild_process\b|\bexecSync\s*\(",
+     "starts another program"),
+    ("R-BIND-ALL", "network", "high",
+     r"0\.0\.0\.0|\bINADDR_ANY\b|\.bind\(\s*\(\s*(?:''|\"\"|'::'|\"::\")\s*,",
+     "listens on every network interface, not just this machine"),
+    ("R-LISTEN", "network", "medium",
+     r"\.bind\s*\(\s*[(\d{]|\.listen\s*\(|\bcreate(?:Socket|Server)\s*\(|\bsocketserver\b",
+     "opens a network port"),
     ("R-SECRET-ASK", "secrets", "info",
      r"\b(?:api[_-]?key|access[_-]?token|password|credentials?|secret)\b",
      "mentions credentials"),
@@ -674,6 +691,19 @@ SELF_CASES = [
     ("echo x | bash -c 'y'", set()),
     ("see [docs](https://docs.github.com/en/enterprise-cloud@latest/copilot)", set()),
     ('run `npx --yes "@grok/agent-sdk@0.7.7" init`', {"R-RUNNER", "R-AUTOYES"}),
+    # v0.3 code-risk rules (Ableton integrations are code that runs inside Live).
+    ("exec(compile(source, '<remote>', 'exec'), ns)", {"R-EXEC"}),
+    ("result = eval(payload['expr'])", {"R-EXEC"}),
+    ("obj = pickle.loads(data)", {"R-EXEC"}),
+    ("const m = re.exec(str); await sandbox.exec('ls')", set()),
+    ("subprocess.run(['ls'])", {"R-SUBPROCESS"}),
+    ("os.system(cmd)", {"R-SUBPROCESS"}),
+    ("sock.bind(('0.0.0.0', 9877))", {"R-BIND-ALL", "R-LISTEN"}),
+    ("server.bind(('', 9877))", {"R-BIND-ALL", "R-LISTEN"}),
+    ("sock.bind(('127.0.0.1', 9877))", {"R-LISTEN"}),
+    ("self.evaluate(x)", set()),
+    ("this.onMessage = this.onMessage.bind(this)", set()),
+    ("socket.bind(11000)", {"R-LISTEN"}),
 ]
 
 
