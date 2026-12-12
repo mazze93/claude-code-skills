@@ -9,6 +9,7 @@ Last updated: 2026-12-12
 - [x] 4. First harvest: modern-web-guidance @583b65a. v0.1 probe INCONCLUSIVE, v0.2 ledger: 5 proposed, 1 withdrawn; blind v0.2 review pending
 - [x] 5. SKILL.md, HOUSE-STYLE.md (proposed), CI workflow, CHANGELOG, incubator README
 - [x] 6. PR #46 opened (left open: carries the house-style proposal); HOUSE-STYLE.md proposed, not adopted
+- [x] 6b. House style adopted by Mazze 2026-12-12 (rules 11-13 added); PR #46 to merge
 
 - [x] 4b. Sweep of ~/.agents/skills: 3 critical, 2 same pattern, confirmed by reading; no removals (Mazze's call)
 
