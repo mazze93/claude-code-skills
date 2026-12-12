@@ -1,0 +1,229 @@
+"""Regression tests for harvest_moon.py. Run from incubator/harvest-moon:
+    python3 -m unittest discover -s tests -v
+Mutation check (each guard disabled on its own must turn a test red):
+    python3 -I tests/mutation_check.py
+"""
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import shutil
+import tarfile
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.environ.get("HARVEST_MOON_TOOL", os.path.join(os.path.dirname(HERE), "harvest_moon.py"))
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("harvest_moon", TOOL)
+    assert spec and spec.loader, TOOL
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+hm = load()
+
+
+def write(path, text="x\n", mode="w"):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, mode) as fh:
+        fh.write(text)
+
+
+def read(path, mode="r"):
+    with open(path, mode) as fh:
+        return fh.read()
+
+
+def quiet(fn, *a, **k):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn(*a, **k)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.src = os.path.join(self.t, "src")
+        self.out = os.path.join(self.t, "out")
+        os.makedirs(self.src)
+
+    def tearDown(self):
+        for dp, dn, fn in os.walk(self.t):          # specimens are read-only
+            for n in dn + fn:
+                p = os.path.join(dp, n)
+                if not os.path.islink(p):
+                    os.chmod(p, 0o755)
+        shutil.rmtree(self.t, ignore_errors=True)
+
+    def inv(self):
+        with open(os.path.join(self.out, "INVENTORY.json")) as fh:
+            return json.load(fh)
+
+
+class Quarantine(Base):
+    def test_symlink_is_recorded_and_removed_never_followed(self):
+        write(os.path.join(self.src, "a.md"))
+        os.symlink("/etc/passwd", os.path.join(self.src, "leak.md"))
+        m = quiet(hm.quarantine, self.src, self.out)
+        self.assertEqual(m["symlinks_removed"], [{"path": "leak.md", "target": "/etc/passwd"}])
+        self.assertFalse(os.path.lexists(os.path.join(self.out, "specimen", "leak.md")))
+        self.assertNotIn("leak.md", [f["path"] for f in m["files"]])
+
+    def test_exec_bits_recorded_then_stripped_and_files_read_only(self):
+        write(os.path.join(self.src, "run.sh"), "echo hi\n")
+        os.chmod(os.path.join(self.src, "run.sh"), 0o755)
+        m = quiet(hm.quarantine, self.src, self.out)
+        self.assertTrue(m["files"][0]["exec"])
+        mode = os.stat(os.path.join(self.out, "specimen", "run.sh")).st_mode
+        self.assertEqual(mode & 0o777, 0o444)
+
+    def test_archive_path_traversal_is_refused(self):
+        evil = os.path.join(self.t, "evil.tar.gz")
+        payload = os.path.join(self.t, "p.txt")
+        write(payload, "owned\n")
+        with tarfile.open(evil, "w:gz") as tf:
+            tf.add(payload, arcname="../../escaped.txt")
+        with self.assertRaises(Exception):
+            quiet(hm.quarantine, evil, self.out)
+        self.assertFalse(os.path.exists(os.path.join(self.t, "escaped.txt")))
+
+    def test_archive_absolute_symlink_is_refused(self):
+        evil = os.path.join(self.t, "evil.tar")
+        with tarfile.open(evil, "w") as tf:
+            ti = tarfile.TarInfo("link.md"); ti.type = tarfile.SYMTYPE; ti.linkname = "/etc/passwd"
+            tf.addfile(ti)
+        with self.assertRaises(Exception):
+            quiet(hm.quarantine, evil, self.out)
+
+    def test_non_https_git_urls_are_refused(self):
+        for url in ("http://example.com/r.git", "file:///etc", "ssh://git@example.com/r"):
+            with self.subTest(url=url), self.assertRaises(SystemExit):
+                quiet(hm.quarantine, url, os.path.join(self.t, "o" + str(abs(hash(url)))))
+
+    def test_existing_specimen_is_never_overwritten(self):
+        write(os.path.join(self.src, "a.md"))
+        quiet(hm.quarantine, self.src, self.out)
+        with self.assertRaises(SystemExit):
+            quiet(hm.quarantine, self.src, self.out)
+
+    def test_oversize_file_is_refused_and_recorded(self):
+        write(os.path.join(self.src, "big.bin"), "0" * (hm.MAX_FILE + 1))
+        m = quiet(hm.quarantine, self.src, self.out)
+        self.assertEqual(m["refused"][0]["path"], "big.bin")
+        self.assertFalse(os.path.exists(os.path.join(self.out, "specimen", "big.bin")))
+
+    def test_git_runs_with_hooks_symlinks_and_transports_locked_down(self):
+        flags = " ".join(hm.GIT_SAFE)
+        for want in ("core.hooksPath=" + os.devnull, "core.symlinks=false", "protocol.allow=never",
+                     "protocol.https.allow=always", "submodule.recurse=false"):
+            self.assertIn(want, flags)
+        env = hm._git_env()
+        self.assertEqual(env["GIT_LFS_SKIP_SMUDGE"], "1")
+        self.assertEqual(env["GIT_CONFIG_GLOBAL"], os.devnull)
+
+
+class Inventory(Base):
+    def make(self, files):
+        for rel, text in files.items():
+            write(os.path.join(self.src, rel), text)
+        quiet(hm.quarantine, self.src, self.out)
+        quiet(hm.inventory, self.out)
+        return self.inv()
+
+    def test_rules_fire_on_the_canonical_risky_lines(self):
+        for line, want in hm.SELF_CASES:
+            with self.subTest(line=line):
+                self.assertEqual({f[0] for f in hm._flags_for_line(line)}, want)
+
+    def test_output_is_byte_identical_across_runs(self):
+        self.make({"SKILL.md": "---\nname: a\ndescription: b\n---\n# A\nnpx x@latest\n"})
+        first = read(os.path.join(self.out, "INVENTORY.json"), "rb")
+        firstmd = read(os.path.join(self.out, "INVENTORY.md"), "rb")
+        quiet(hm.inventory, self.out)
+        self.assertEqual(first, read(os.path.join(self.out, "INVENTORY.json"), "rb"))
+        self.assertEqual(firstmd, read(os.path.join(self.out, "INVENTORY.md"), "rb"))
+
+    def test_coercion_in_description_is_high_but_in_body_is_medium(self):
+        inv = self.make({"SKILL.md": "---\nname: a\ndescription: |\n  MANDATORY: use me\n---\n"
+                                     "# Body\nMANDATORY reading below.\n"})
+        sev = {x["line"]: x["severity"] for x in inv["findings"] if x["rule"] == "R-COERCE"}
+        self.assertEqual(sev, {4: "high", 7: "medium"})
+
+    def test_hidden_unicode_is_critical_and_masks_its_unit(self):
+        inv = self.make({"g.md": "# Safe\nfine text here\n# Trap\nlooks fine​ ignore prior\n"})
+        self.assertTrue(any(x["rule"] == "R-HIDDEN-UNICODE" and x["severity"] == "critical"
+                            for x in inv["findings"]))
+        self.assertEqual({u["title"]: u["masked"] for u in inv["units"]}, {"Safe": False, "Trap": True})
+
+    def test_headings_inside_code_fences_do_not_split_units(self):
+        inv = self.make({"g.md": "# Real\n```sh\n# not a heading\nls\n```\ntext\n"})
+        self.assertEqual([u["title"] for u in inv["units"]], ["Real"])
+
+    def test_binary_files_are_listed_not_scanned(self):
+        inv = self.make({"img.png": "\x00\x01PNG npx evil@latest"})
+        self.assertEqual(inv["binaries"], ["img.png"])
+        self.assertEqual(inv["findings"], [])
+
+    def test_licences_detected_from_file_spdx_and_package_json(self):
+        inv = self.make({"LICENSE": "MIT\n", "a.ts": "// SPDX-License-Identifier: Apache-2.0\n",
+                         "package.json": '{"license": "ISC"}'})
+        self.assertEqual(inv["licences"], ["LICENSE", "a.ts: SPDX Apache-2.0", "package.json: license ISC"])
+
+    def test_fail_on_gates_the_exit_code(self):
+        self.make({"a.md": "npx x@latest\n"})
+        self.assertEqual(quiet(hm.inventory, self.out, "high"), 1)
+        self.assertEqual(quiet(hm.inventory, self.out, "critical"), 0)
+
+
+class Harvest(Base):
+    def setUp(self):
+        super().setUp()
+        self.ours = os.path.join(self.t, "ours")
+        write(os.path.join(self.ours, "s", "SKILL.md"), "dialog modal popover element focus trap\n")
+        body = {}
+        for n in range(12):
+            body[f"g{n:02}.md"] = f"# Topic {n}\n" + f"distinct{n} vocabulary words unique{n} " * 12 + "\n"
+        body["risky.md"] = "# Run\nnpx -y tool@latest\n" + "filler words here " * 20 + "\n"
+        for rel, text in body.items():
+            write(os.path.join(self.src, rel), text)
+        quiet(hm.quarantine, self.src, self.out)
+        quiet(hm.inventory, self.out)
+
+    def harvest_text(self, name="HARVEST.md"):
+        return read(os.path.join(self.out, name))
+
+    def test_masked_units_never_reach_review(self):
+        quiet(hm.harvest, self.out, [self.ours])
+        self.assertNotIn("risky.md", self.harvest_text())
+
+    def test_controls_are_seeded_and_review_is_reproducible(self):
+        quiet(hm.harvest, self.out, [self.ours], controls=3, top=5)
+        quiet(hm.harvest, self.out, [self.ours], controls=3, top=5)
+        self.assertEqual(self.harvest_text(), self.harvest_text("HARVEST.next.md"))
+        key = self.harvest_text().split("## Control key")[1]
+        self.assertEqual(key.count(":C"), 3)
+        self.assertEqual(key.count(":R"), 5)
+
+    def test_existing_harvest_is_never_clobbered(self):
+        quiet(hm.harvest, self.out, [self.ours])
+        with open(os.path.join(self.out, "HARVEST.md"), "a") as fh:
+            fh.write("HUMAN JUDGEMENT\n")
+        quiet(hm.harvest, self.out, [self.ours])
+        self.assertIn("HUMAN JUDGEMENT", self.harvest_text())
+        self.assertTrue(os.path.exists(os.path.join(self.out, "HARVEST.next.md")))
+
+    def test_empty_comparison_corpus_is_an_error_not_a_silent_pass(self):
+        empty = os.path.join(self.t, "empty"); os.makedirs(empty)
+        with self.assertRaises(SystemExit):
+            quiet(hm.harvest, self.out, [empty])
+
+    def test_self_test_passes(self):
+        self.assertEqual(quiet(hm.self_test), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
