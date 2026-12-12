@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - [x] 3. Tests: 21 unit tests; mutation check 13/13 guards killed
 - [x] 4. First harvest: modern-web-guidance @583b65a. v0.1 probe INCONCLUSIVE, v0.2 ledger: 5 proposed, 1 withdrawn; blind v0.2 review pending
 - [x] 5. SKILL.md, HOUSE-STYLE.md (proposed), CI workflow, CHANGELOG, incubator README
-- [ ] 6. PR + house-style proposal
+- [x] 6. PR #46 opened (left open: carries the house-style proposal); HOUSE-STYLE.md proposed, not adopted
 
 - [x] 4b. Sweep of ~/.agents/skills: 3 critical, 2 same pattern, confirmed by reading; no removals (Mazze's call)
 
