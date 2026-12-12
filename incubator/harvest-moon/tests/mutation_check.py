@@ -57,6 +57,8 @@ MUTANTS = [
      "            else:\n                total += st.st_size\n                fd"),
     ("archive caps before extract", "elif m.isfile() and (m.size > MAX_FILE or total + m.size > MAX_TOTAL):", "elif False:"),
     ("archive specials before extract", "if not (m.isfile() or m.isdir() or m.issym()):", "if False:"),
+    ("negated runner exclusion", 'if rid == "R-RUNNER" and all(', 'if False and all('),
+    ("negation must be all runners", "and all(NEGATED.search", "and any(NEGATED.search"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 

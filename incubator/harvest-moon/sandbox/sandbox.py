@@ -233,6 +233,14 @@ def _docker(*args, timeout=60):
 
 
 def image_id(ref=TAG):
+    # A stopped daemon must not read as a missing image (found dogfooding: OrbStack
+    # had stopped, and "run build first" would have sent us the wrong way).
+    try:
+        up = _docker("version", "--format", "{{.Server.Version}}", timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        up = None
+    if up is None or up.returncode != 0:
+        raise Refused("docker daemon not reachable; on this Mac start OrbStack with `open -g -a OrbStack`")
     r = _docker("image", "inspect", "--format", "{{.Id}}", ref)
     iid = r.stdout.strip()
     if r.returncode != 0 or not IMAGE_ID.match(iid):

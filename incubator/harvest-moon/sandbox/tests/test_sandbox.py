@@ -265,6 +265,12 @@ class Records(unittest.TestCase):
         self.assertFalse(sb.sharing_from_config("machine.docker.isolated: true\n")["vm_sees_whole_mac"])
         self.assertIn("/Users", sb.LIMITS)
 
+    def test_stopped_daemon_is_not_a_missing_image(self):
+        down = subprocess.CompletedProcess([], 1, "", "Cannot connect to the Docker daemon")
+        with mock.patch.object(sb, "_docker", return_value=down):
+            with self.assertRaisesRegex(sb.Refused, "daemon not reachable"):
+                sb.image_id()
+
     def test_capture_is_clipped(self):
         self.assertTrue(sb._clip("x" * (sb.MAX_CAPTURE + 10)).endswith("[clipped]"))
 

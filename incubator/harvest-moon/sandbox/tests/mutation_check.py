@@ -48,6 +48,7 @@ MUTANTS = [
     ("capture clipped", "sandbox.py", "return s if len(b) <= MAX_CAPTURE else", "return s if True else"),
     ("sharing unknown = worst", "sandbox.py", 'cfg.get("machine.docker.isolated", "false") != "true"',
      'cfg.get("machine.docker.isolated", "true") != "true"'),
+    ("daemon down reported", "sandbox.py", "    if up is None or up.returncode != 0:\n", "    if False:\n"),
     ("lock: not root", "locks.py", "uid != 0 and euid != 0", "uid != 0"),
     ("lock: CapBnd", "locks.py", 'and hexzero("CapBnd")', ""),
     ("lock: NoNewPrivs", "locks.py", 'st.get("NoNewPrivs") == "1"', "True"),

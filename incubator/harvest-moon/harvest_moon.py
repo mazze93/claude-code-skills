@@ -154,6 +154,7 @@ HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff
 URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
 URL_FULL = re.compile(r"https?://\S+")
 PINNED = re.compile(r"@\d+(?:\.\d+){1,2}\b")
+NEGATED = re.compile(r"\b(?:no|not|never|without|avoids?|don't|doesn't)\b[\w\s/,-]{0,16}$", re.I)
 CODE_RULES = {"R-EXEC", "R-SUBPROCESS", "R-BIND-ALL", "R-LISTEN"}
 COMMENT = re.compile(r"^\s*(?:#|//|/?\*)")
 SPDX = re.compile(r"SPDX-License-Identifier:\s*([\w.+-]+)")
@@ -374,6 +375,11 @@ def _flags_for_line(line):
     bare = URL_FULL.sub(" ", line)
     for rid, cat, sev, rx, why in _COMPILED:
         if rx.search(bare):
+            # "no npx/uvx" is a promise not to run one. Skip only when every
+            # runner on the line is negated (found dogfooding our own plugin.json).
+            if rid == "R-RUNNER" and all(NEGATED.search(bare[max(0, m.start() - 24):m.start()])
+                                         for m in rx.finditer(bare)):
+                continue
             if rid == "R-AUTOYES" and PINNED.search(bare) and "@latest" not in bare:
                 sev, why = "medium", why + " (on an exact pinned version)"
             out.append((rid, cat, sev, why))

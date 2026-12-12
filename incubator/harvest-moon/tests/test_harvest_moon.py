@@ -448,3 +448,16 @@ class BugbotPR46(unittest.TestCase):
         files, links, refused = hm._neutralise(t)
         self.assertEqual((files, [r["path"] for r in refused]), ([], ["big.bin"]))
         self.assertFalse(os.path.exists(os.path.join(t, "big.bin")))
+
+
+class DogfoodFindings(unittest.TestCase):
+    """False positives found by running harvest-moon on our own code."""
+
+    def test_negated_runner_is_not_a_runner(self):
+        ids = lambda line: {f[0] for f in hm._flags_for_line(line)}
+        self.assertNotIn("R-RUNNER", ids("No screen clicks, no npx/uvx, nothing evaluated."))
+        self.assertNotIn("R-RUNNER", ids("We never run npx here."))
+        self.assertIn("R-RUNNER", ids("Run `npx -y foo`."))
+        # one negated, one real: still flagged
+        self.assertIn("R-RUNNER", ids("No uvx needed; just run npx foo."))
+        self.assertIn("R-RUNNER", ids("Nothing to install: npx foo"))
