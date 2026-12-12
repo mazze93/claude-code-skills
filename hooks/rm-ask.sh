@@ -70,7 +70,7 @@ RM='\\?((/usr)?/bin/)?rm([[:space:]]|$|[;&|)])'
 FIND_RM='[[:space:]]-(delete([[:space:]]|$|[;&|)])|exec(dir)?[[:space:]]+((/usr)?/bin/)?rm([[:space:]]|$))'
 
 if printf '%s\n' "$x" | grep -Eq "${START}${PREFIX}${RM}"; then
-  ask "rm-ask: this command deletes files with rm (agent shells no longer alias rm to rm -i). Check the targets before approving; deleted files do not go to the Trash."
+  ask "rm-ask: this command deletes files with rm (agent shells no longer alias rm to rm -i). Check the targets before approving; deleted files do not go to the Trash. Recoverable alternative: /usr/bin/trash <paths>."
 fi
 if printf '%s\n' "$x" | grep -Eq "${FIND_RM}"; then
   ask "rm-ask: this command deletes files via find -delete or find -exec rm. Check what the find matches before approving."
