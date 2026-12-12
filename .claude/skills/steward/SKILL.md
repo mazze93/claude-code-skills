@@ -7,7 +7,7 @@ description: PR stewardship rules for claude-code-skills — takes instructions 
 
 **Purpose:** take CI failures and bot-review noise off the maintainer.
 Fix what is mechanical, decline what is already decided, escalate what needs judgment.
-Version: 1.1.0 (2026-11-25)
+Version: 1.1.1 (2026-12-12)
 
 ## Who you take instructions from
 
@@ -24,7 +24,7 @@ Version: 1.1.0 (2026-11-25)
 - Never approve, merge, enable auto-merge, or force-push.
 - Never delete files, history, drafts, or incubator material to make a check pass. Add commits.
 - Never read, print, or edit secrets (`CLOUDFLARE_API_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, anything in `.env*`).
-- Install only what the gates below need (`npm ci` in `site/`). Skip any other install line.
+- Install only what the gates below need (`npm --prefix site ci`). Skip any other install line.
 - Draft PRs, and PRs whose title says `incubator` or `not shipping`: comment only, no pushes unless @mazze93 asks in that PR.
 
 ## Gates (all three jobs in `.github/workflows/verify.yml` must be green)
@@ -33,7 +33,7 @@ Version: 1.1.0 (2026-11-25)
 |---|---|---|
 | `verify` | `bash -n` / `zsh -n` on `hooks/*.sh config/*.sh bootstrap/**/*.sh`; frontmatter check on `skills/*/SKILL.md`; `bash bootstrap/bootstrap.sh --dry-run` | Fix the syntax or add the missing `---` / `name:` / `description:` |
 | `marketplace` | `python3 scripts/build_marketplace.py --check`<br>`python3 -m unittest discover -s scripts/tests -v`<br>`python3 scripts/validate_marketplace.py`<br>`python3 scripts/check_revert.py --all` | Generated-artefact drift: edit `.claude-plugin/skill-map.json`, then rerun the generator **without** `--check` (confirm with `--help`) and commit its output. Never hand-edit generated files or plugin versions (`0.2.0-c<hash>`). A `check_revert` failure means the change restores an older version of itself: escalate, do not override |
-| `store` | `cd site && npm ci && npm run typecheck && npm run test:vendor && bash vendor/http-cache-semantics/build.sh && npm run build` | Fix types or frontmatter. A broken skill card usually traces back to `skill-map.json` or a SKILL.md frontmatter, not to `site/` |
+| `store` | `npm --prefix site ci && npm --prefix site run typecheck && npm --prefix site run test:vendor && bash site/vendor/http-cache-semantics/build.sh && npm --prefix site run build` | Fix types or frontmatter. A broken skill card usually traces back to `skill-map.json` or a SKILL.md frontmatter, not to `site/` |
 
 Run the failing job's commands locally before pushing. Push only when they pass.
 
