@@ -64,6 +64,7 @@ MUTANTS = [
     ("private-first: unremoted refused", "    if not m:\n        raise SystemExit(f\"refusing {out}", "    if False:\n        raise SystemExit(f\"refusing {out}"),
     ("private-first: leads guarded", "def leads(out):\n    private_destination(out)\n", "def leads(out):\n"),
     ("private-first: quarantine guarded", "def quarantine(source, out, ref=None):\n    private_destination(out)\n", "def quarantine(source, out, ref=None):\n"),
+    ("private-first: inventory guarded", "def inventory(out, fail_on=None):\n    private_destination(out)\n", "def inventory(out, fail_on=None):\n"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 

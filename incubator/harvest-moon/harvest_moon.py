@@ -476,6 +476,7 @@ def _units_for(rel, text):
 
 
 def inventory(out, fail_on=None):
+    private_destination(out)
     with open(os.path.join(out, "MANIFEST.json"), encoding="utf-8") as fh:
         manifest = json.load(fh)
     spec = os.path.join(out, "specimen")
