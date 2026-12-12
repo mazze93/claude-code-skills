@@ -1,7 +1,8 @@
-# House style proposal: scripted stages, not sessions
+# House style: scripted stages, not sessions
 
-**Status: proposed, not adopted.** It should become the default only after harvest-moon pays
-on a second subject. Until then, this records what the method was and what it caught.
+**Status: adopted by Mazze, 2026-12-12**, after harvest-moon paid on a second subject (the
+Ableton Live plugin). Applies to tooling, ops, audits, harvests and security work. It does not
+apply to creative or voice work, where the CREATIVE posture rules.
 
 ## The problem it replaces
 
@@ -23,7 +24,9 @@ A failure is something you recover from, not something the tool learns from.
    be compared by `diff`, which costs nothing.
 5. **Every rule earns its place twice.** A test shows it fires on what it should and not on
    what it shouldn't. A mutant (the rule disabled on its own) shows the test is really
-   testing it. A rule with a surviving mutant is decoration.
+   testing it. A rule with a surviving mutant is decoration. The unmutated copy runs first
+   as a control: if it is red, every "killed" mutant is meaningless (this caught a flaky
+   test and two tests that guarded nothing).
 6. **Live runs feed the rules.** A false positive found on real input becomes a test case,
    a narrowed rule and a mutant, in that order, with a comment naming the run that found it.
    The first harvest and sweep found eight such classes this way.
@@ -36,6 +39,17 @@ A failure is something you recover from, not something the tool learns from.
    enough for Haiku or a local model. The strong model or Mazze keeps the decisions.
 10. **Honest verdicts.** INCONCLUSIVE is a result. So is "left for a blind judge because I
     had seen the key".
+11. **One ask, one intent.** Each ask gets its INTENTS row before contact. A new ask that
+    arrives mid-session gets its own row. Work beyond the stated ask is offered, not done.
+    Of the first 14 closed rows, 10 diverged, mostly by growth absorbed into one row; a
+    divergence is still recorded honestly, never relabelled after the fact.
+12. **Close the loop every session.** Start with `ws streams`. Take the top Claude-owned
+    step, and let the probes say whether it moved. A stream unchanged for 3 runs is
+    re-planned or abandoned, not carried. A diverged row gets a stream or is settled.
+13. **Rejections and advisories are leads.** What a harvest rejects, and every Dependabot or
+    GHSA advisory on our dependencies, is a confirmed bug primitive. Triage whether it is
+    reachable, then hunt its variants in our own code. First catch: GHSA-r3h5 (Astro,
+    case-variant path) found the same class in the sandbox's home guard (2d27c31).
 
 ## Not the size that matters
 
