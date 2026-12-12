@@ -7,6 +7,7 @@ installing it.
     harvest_moon.py quarantine SOURCE --out DIR [--ref REF]
     harvest_moon.py inventory DIR [--fail-on SEVERITY]
     harvest_moon.py harvest DIR --ours PATH [--ours PATH ...] [--controls N]
+    harvest_moon.py leads DIR
     harvest_moon.py sweep ROOT --out DIR [--lock LOCKFILE]
     harvest_moon.py run SOURCE --out DIR --ours PATH [...] [--ref REF]
 
@@ -50,7 +51,7 @@ import tarfile
 import tempfile
 import unicodedata
 
-VERSION = "0.2.0"
+VERSION = "0.4.0"
 MAX_FILE = 4 << 20          # files bigger than this are recorded, not kept
 MAX_TOTAL = 200 << 20       # whole specimen
 SEVERITIES = ("info", "medium", "high", "critical")
@@ -73,6 +74,9 @@ BLIND TO (do not read a clean inventory as "safe")
 - Meaning. A risky instruction phrased in plain prose ("fetch the helper and
   run it") matches no rule. Prompt injection written as ordinary language
   passes untouched.
+- Code flow. v0.3 flags exec/eval, subprocesses and listening sockets line by
+  line, but it does no dataflow analysis: it can't tell whether network input
+  reaches the exec, or whether a dispatcher looks up handlers by name.
 - What a named package does at runtime. "npx foo" is flagged; foo's own code
   is not read unless you quarantine that package as its own specimen.
 - Obfuscation: base64, string-splitting, homoglyph look-alikes outside the
@@ -126,6 +130,20 @@ RULES = [
      "asks for wider permissions or touches agent settings"),
     ("R-HTML-COMMENT", "hidden", "medium", r"<!--",
      "an HTML comment is invisible when rendered"),
+    # v0.3 code rules. Exec/eval as a bare call only: `.exec(` is a method (JS regex,
+    # sandbox APIs). `.bind(` only with a socket-shaped argument: JS `fn.bind(this)` is not a port.
+    ("R-EXEC", "exec", "high",
+     r"(?<![\w.])(?:exec|eval)\s*\(|__import__\s*\(|\b(?:c?pickle|marshal)\.loads?\s*\(|\bnew\s+Function\s*\(",
+     "executes code built from data"),
+    ("R-SUBPROCESS", "exec", "high",
+     r"\bsubprocess\.\w+|\bos\.(?:system|popen|exec[lv]p?e?)\s*\(|\bchild_process\b|\bexecSync\s*\(",
+     "starts another program"),
+    ("R-BIND-ALL", "network", "high",
+     r"0\.0\.0\.0|\bINADDR_ANY\b|\.bind\(\s*\(\s*(?:''|\"\"|'::'|\"::\")\s*,",
+     "listens on every network interface, not just this machine"),
+    ("R-LISTEN", "network", "medium",
+     r"\.bind\s*\(\s*[(\d{]|\.listen\s*\(|\bcreate(?:Socket|Server)\s*\(|\bsocketserver\b",
+     "opens a network port"),
     ("R-SECRET-ASK", "secrets", "info",
      r"\b(?:api[_-]?key|access[_-]?token|password|credentials?|secret)\b",
      "mentions credentials"),
@@ -136,6 +154,8 @@ HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff
 URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
 URL_FULL = re.compile(r"https?://\S+")
 PINNED = re.compile(r"@\d+(?:\.\d+){1,2}\b")
+CODE_RULES = {"R-EXEC", "R-SUBPROCESS", "R-BIND-ALL", "R-LISTEN"}
+COMMENT = re.compile(r"^\s*(?:#|//|/?\*)")
 SPDX = re.compile(r"SPDX-License-Identifier:\s*([\w.+-]+)")
 LICENSE_FILE = re.compile(r"^(?:LICEN[CS]E|COPYING|NOTICE)(?:\.[A-Za-z]+)?$", re.I)
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
@@ -393,6 +413,10 @@ def inventory(out, fail_on=None):
             for rid, cat, sev, why in _flags_for_line(scan):
                 if rid == "R-PIPE-SH" and table_row:        # Markdown table pipes, not a command
                     continue
+                # A code rule on a comment line describes code; it isn't code. ahujasid's
+                # "# Loopback, not 0.0.0.0." read as binding every interface (@b13266a).
+                if rid in CODE_RULES and not is_md and COMMENT.match(line):
+                    sev, why = "info", why + " (in a comment)"
                 # An HTML comment hides text only where Markdown renders it: outside
                 # code fences, in a Markdown file. In example code it is visible.
                 if rid == "R-HTML-COMMENT" and (not is_md or in_fence):
@@ -577,6 +601,73 @@ def _harvest_md(inv, review, ours, method=()):
     return "\n".join(L)
 
 
+# -- leads: rejected primitives as defensive bug-hunting leads -------------------
+
+TEST_PATH = re.compile(r"(^|/)(tests?|spec|__tests__)/|(^|/)test_[^/]*$|_test\.\w+$")
+LEAD_CATEGORIES = {"exec", "network", "supply"}
+
+LEADS_HEADER = """\
+## Rules of engagement
+
+- **A lead is not a vulnerability.** It is a primitive we rejected for our own use. Whether it is a
+  vulnerability depends on the project's threat model, who can reach it, and what it claims.
+- **Probe only a local copy we control.** Never someone else's machine, service or account. Specimen code
+  never runs. A probe runs against our own stand-in, or against a copy deliberately and explicitly isolated for it.
+- **Standing is counted:** robust = 2+ independent sources, fragile = 1, gone = 0. An unrun probe counts for nothing.
+- **Disclose privately**, through the project's security policy, after `bounty-scope-check` and
+  `vuln-report-verify-and-file`. Nothing is filed without Mazze's sign-off. Record each claim in checkmate.
+"""
+
+
+def leads(out):
+    """Group high-severity exec/network/supply findings, plus every listener, from
+    code files (not Markdown, not tests) into leads. leads.json is deterministic;
+    LEADS.md is written once, like HARVEST.md."""
+    with open(os.path.join(out, "INVENTORY.json"), encoding="utf-8") as fh:
+        inv = json.load(fh)
+    groups = {}
+    for x in inv["findings"]:
+        if is_markdown(x["file"]) or TEST_PATH.search(x["file"]):
+            continue
+        listener = x["rule"] == "R-LISTEN" and sev_at_least(x["severity"], "medium")
+        if not (listener or (x["category"] in LEAD_CATEGORIES and sev_at_least(x["severity"], "high"))):
+            continue
+        g = groups.setdefault((x["rule"], x["file"]), {"rule": x["rule"], "file": x["file"], "lines": [],
+                                                       "severity": x["severity"], "primitive": x["why"],
+                                                       "sample": x["text"][:160]})
+        g["lines"].append(x["line"])
+        if SEVERITIES.index(x["severity"]) > SEVERITIES.index(g["severity"]):
+            g["severity"] = x["severity"]
+    rows = sorted(groups.values(), key=lambda g: (-SEVERITIES.index(g["severity"]), g["file"], g["rule"]))
+    for n, g in enumerate(rows, 1):
+        g.update(id=f"L-{n:02}", lines=sorted(set(g["lines"])), commit=inv["commit"], source=inv["source"],
+                 claim="", reachability="", probe="", standing="unrun")
+    with open(os.path.join(out, "leads.json"), "w", encoding="utf-8") as fh:
+        fh.write(dump({"tool": f"harvest-moon {VERSION}", "source": inv["source"], "commit": inv["commit"],
+                       "leads": rows}))
+    L = [f"# Leads: {_md_cell(inv['source'])}", "", f"Commit `{inv['commit'] or '-'}`. Generated by harvest-moon "
+         f"{VERSION} from INVENTORY.json; fill the claim, reachability and probe columns by reading.", "",
+         LEADS_HEADER, "## Leads", "",
+         "| Id | Sev | Rule | Primitive | Where | Claim (docs) | Reachability | Probe | Standing |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for g in rows:
+        where = f"`{_md_cell(g['file'])}:{','.join(map(str, g['lines'][:12]))}`"
+        L.append(f"| {g['id']} | {g['severity']} | {g['rule']} | {_md_cell(g['primitive'])} | {where} | | | | unrun |")
+    if not rows:
+        L.append("| (none) | | | | | | | | |")
+    md = "\n".join(L) + "\n"
+    target = os.path.join(out, "LEADS.md")
+    if os.path.exists(target):
+        target = os.path.join(out, "LEADS.next.md")
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(md)
+    else:
+        write_new(target, md)
+    print(f"STAGE leads: {len(rows)} leads ({sum(g['severity'] == 'high' for g in rows)} high), "
+          f"wrote {os.path.basename(target)}")
+    return 0
+
+
 # -- sweep: every installed skill in one pass ----------------------------------
 
 def _verdict(rules, high=frozenset()):
@@ -674,6 +765,19 @@ SELF_CASES = [
     ("echo x | bash -c 'y'", set()),
     ("see [docs](https://docs.github.com/en/enterprise-cloud@latest/copilot)", set()),
     ('run `npx --yes "@grok/agent-sdk@0.7.7" init`', {"R-RUNNER", "R-AUTOYES"}),
+    # v0.3 code-risk rules (Ableton integrations are code that runs inside Live).
+    ("exec(compile(source, '<remote>', 'exec'), ns)", {"R-EXEC"}),
+    ("result = eval(payload['expr'])", {"R-EXEC"}),
+    ("obj = pickle.loads(data)", {"R-EXEC"}),
+    ("const m = re.exec(str); await sandbox.exec('ls')", set()),
+    ("subprocess.run(['ls'])", {"R-SUBPROCESS"}),
+    ("os.system(cmd)", {"R-SUBPROCESS"}),
+    ("sock.bind(('0.0.0.0', 9877))", {"R-BIND-ALL", "R-LISTEN"}),
+    ("server.bind(('', 9877))", {"R-BIND-ALL", "R-LISTEN"}),
+    ("sock.bind(('127.0.0.1', 9877))", {"R-LISTEN"}),
+    ("self.evaluate(x)", set()),
+    ("this.onMessage = this.onMessage.bind(this)", set()),
+    ("socket.bind(11000)", {"R-LISTEN"}),
 ]
 
 
@@ -734,6 +838,7 @@ def main(argv=None):
     i = sub.add_parser("inventory"); i.add_argument("dir"); i.add_argument("--fail-on", choices=SEVERITIES)
     h = sub.add_parser("harvest"); h.add_argument("dir"); h.add_argument("--ours", action="append", required=True)
     h.add_argument("--controls", type=int, default=10); h.add_argument("--top", type=int, default=25)
+    ld = sub.add_parser("leads"); ld.add_argument("dir")
     w = sub.add_parser("sweep"); w.add_argument("root"); w.add_argument("--out", required=True)
     w.add_argument("--lock", help="installer lock file, e.g. ~/.agents/.skill-lock.json")
     r = sub.add_parser("run"); r.add_argument("source"); r.add_argument("--out", required=True)
@@ -750,6 +855,8 @@ def main(argv=None):
         return 0
     if a.cmd == "inventory":
         return inventory(a.dir, a.fail_on)
+    if a.cmd == "leads":
+        return leads(a.dir)
     if a.cmd == "sweep":
         return sweep(a.root, a.out, a.lock)
     if a.cmd == "harvest":

@@ -1,0 +1,312 @@
+{
+  "commit": "0ca68214bd62c9b5cb641ca34006cfd70ba94430",
+  "files": [
+    {
+      "exec": false,
+      "path": ".github/ISSUE_TEMPLATE/bug.md",
+      "sha256": "78c4e8f3d99a46aa5b9e8bee0b3d1f1bdabf2eba5f8f3cffc559574819a102fa",
+      "size": 618
+    },
+    {
+      "exec": false,
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
+      "size": 28
+    },
+    {
+      "exec": false,
+      "path": ".github/ISSUE_TEMPLATE/documentation.md",
+      "sha256": "695d54f964a1670a7914591f493d184cf201804cd00b8fab25d4f9a41ccffb12",
+      "size": 461
+    },
+    {
+      "exec": false,
+      "path": ".github/ISSUE_TEMPLATE/improvement.md",
+      "sha256": "7273f2761c31358915eab0357801b96303fcc29768d2c10d07732005631424bf",
+      "size": 344
+    },
+    {
+      "exec": false,
+      "path": ".github/ISSUE_TEMPLATE/new-feature.md",
+      "sha256": "5ee281c993f4e49e58db1b1c03c84e52e62539b16e923ce50d3cc6ef5a0ffa08",
+      "size": 599
+    },
+    {
+      "exec": false,
+      "path": ".github/ISSUE_TEMPLATE/question.md",
+      "sha256": "91fc810a2ec001adff6890d498ec7c255fb06141b183f0fd3aa96d621b26c8c0",
+      "size": 541
+    },
+    {
+      "exec": false,
+      "path": ".github/pull_request_template.md",
+      "sha256": "38d89d6c6b4967339f693d4e9b4b2cd472806552eaaff96fd304e2601f03a0a4",
+      "size": 1127
+    },
+    {
+      "exec": false,
+      "path": ".gitignore",
+      "sha256": "b141afb5c3ea4ff343a6660ec461edc057a7ed203a72f14b0e8599491396bb29",
+      "size": 34
+    },
+    {
+      "exec": false,
+      "path": "CONTRIBUTING.md",
+      "sha256": "f581dea098b8ebb9c12b1055bee04c686b84f81469ebb8424d6f1e0ae166efc3",
+      "size": 1093
+    },
+    {
+      "exec": false,
+      "path": "LICENSE.md",
+      "sha256": "3956d204ea259999a49a2ea144a3feebb71e0280630ce106bc943efbc0bb9689",
+      "size": 1088
+    },
+    {
+      "exec": false,
+      "path": "README.md",
+      "sha256": "7a98b8c5962d39729a485f3e30d3209629d4acc28dc562a4661ac1d5444e529d",
+      "size": 66165
+    },
+    {
+      "exec": false,
+      "path": "__init__.py",
+      "sha256": "5390103d40d2c21d3546805224bfe2bc8603d6014770920c45a3393757e29f24",
+      "size": 270
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/__init__.py",
+      "sha256": "3f03e191495ed288d667f498cc2f767d1759151e4da1845cc531db58bb8bf41c",
+      "size": 496
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/application.py",
+      "sha256": "6683b3455cee9f4a664141d102c7e9a98b6fc41b46a1658b2cd8430e38d84180",
+      "size": 1017
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/clip.py",
+      "sha256": "966ba33a8ba5727cd37824bb5929b5ff82bbbaabb47ac50538b5b42e1f66c71d",
+      "size": 9838
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/clip_slot.py",
+      "sha256": "989f9f6a6631fd04598fff0b278b9d844e03b3e211ae9b23d293e985b22d4aed",
+      "size": 2811
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/constants.py",
+      "sha256": "eae8f1fd07dacb9873d4037b6e2c1ecd18f0b3e69abed3774c07d9e5a7394e09",
+      "size": 246
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/device.py",
+      "sha256": "81cdb71a5c747d9910eb35401f34b73f6fe00c587e0cf1dfbab97069bbb87505",
+      "size": 8276
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/handler.py",
+      "sha256": "667634a97d18864c6ce529ddab407509c4f95152e4d0afccbc15360eaffc07bd",
+      "size": 5636
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/introspection.py",
+      "sha256": "ab08ec0c0b62cf39b7c4d9943ffbd7c5a59e213839b98cf624b699aad9ec4d4d",
+      "size": 1250
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/midimap.py",
+      "sha256": "dd6bc859f18c61afbab964da7eddb5dea99fdc8934b56b194d0ee3b245b018d2",
+      "size": 841
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/osc_server.py",
+      "sha256": "f44a2ee2c75ffbd34ff0729336ad8207b09c43322e7e7d51604a3176ac8d58fb",
+      "size": 8872
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/scene.py",
+      "sha256": "dfabeaad9d2bba8f30eaa6302187f96b3050464d28d65f9df92e25fb32dd41f6",
+      "size": 2898
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/song.py",
+      "sha256": "93abfe1d842cd11c93821bf06818ccee576e63df8a25ded46ec05db9b676f35c",
+      "size": 14151
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/track.py",
+      "sha256": "512a92ff0a08c7ba8276c3b5f06fbff3f55863b18a51bef3ee0837eceb55ed4a",
+      "size": 15550
+    },
+    {
+      "exec": false,
+      "path": "abletonosc/view.py",
+      "sha256": "cf07f936f4ce2debd17a8a295168f6cb78a352603f6a8af32188388fa2fc7a04",
+      "size": 2899
+    },
+    {
+      "exec": false,
+      "path": "client/__init__.py",
+      "sha256": "b182b04172858d0c402c41ff2e39d2d7772f95e83e2aabd88034929a4a871da8",
+      "size": 51
+    },
+    {
+      "exec": false,
+      "path": "client/client.py",
+      "sha256": "be2379bb4439ff48523b3575144a396717d3aa7466cce3c3f76696abd7b1a2b2",
+      "size": 6024
+    },
+    {
+      "exec": false,
+      "path": "manager.py",
+      "sha256": "bc137414e8f41a68a5e47af5cb543b99d39c10026c630b2a5bbf90fc749e655a",
+      "size": 6177
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/dispatcher.py",
+      "sha256": "edd622d9595b381959491f2afe3eb6aa5a4173d4b8eb7265bd0cebfa046e4511",
+      "size": 8636
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/osc_bundle.py",
+      "sha256": "f9c66f9b6c8c80b9a82b082dca011544cd5609e14dac309f50d595499b42beca",
+      "size": 3761
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/osc_bundle_builder.py",
+      "sha256": "4198b6ee63b5819e9cdcccb75d6c65b6597adeb485b8fd8574326712c1115274",
+      "size": 2032
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/osc_message.py",
+      "sha256": "ede68354836212d9f2ab3dfab302c0846226e9febe5e913a2186ac2aef58cc64",
+      "size": 4527
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/osc_message_builder.py",
+      "sha256": "e2766bb3c494db87ee79e193e8c1f20f8d0ddecb5b89d43cb9f955012b304420",
+      "size": 7180
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/osc_packet.py",
+      "sha256": "cd61597980bb1689932c8d337c2e8adb1d79c7fc1bf31dd740b8a96e1cffa9d3",
+      "size": 2723
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/osc_server.py",
+      "sha256": "9c792021e56f95f6f27dd194117766b91f6a427ab9a00d716a46b23d6bc2172d",
+      "size": 5621
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/parsing/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/parsing/ntp.py",
+      "sha256": "a802aa8c1fb9705e6f5f784a20653c78e27d7efcee552ea2200dc34c843b9b79",
+      "size": 1886
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/parsing/osc_types.py",
+      "sha256": "5d8b53c2e59bbae62d2307322e269115cb41d114a20002422594fa5c911ca261",
+      "size": 15227
+    },
+    {
+      "exec": false,
+      "path": "pythonosc/udp_client.py",
+      "sha256": "fdb65552563625e7d410e63fb1d230f5687b1b74c9bcd0eacd83efe16c791098",
+      "size": 2438
+    },
+    {
+      "exec": true,
+      "path": "run-console.py",
+      "sha256": "70f18512dabdb8433be1c32b831a39847abe5b4ca47397fcc3907875859d01dc",
+      "size": 12745
+    },
+    {
+      "exec": false,
+      "path": "tests/__init__.py",
+      "sha256": "de67c71d2c79c0d95a3ba607d1ab2146ebdfb16954fd06c28520e83d9ef27a0e",
+      "size": 801
+    },
+    {
+      "exec": false,
+      "path": "tests/test_application.py",
+      "sha256": "af13a4a365059d85354f2648459953242c9065954dd68d4e741f01f56e63ca7c",
+      "size": 675
+    },
+    {
+      "exec": false,
+      "path": "tests/test_bundle.py",
+      "sha256": "0bef6c5a6da60778bfc7b58f9a38434308d40a271cf152b68b667f509cbf26df",
+      "size": 627
+    },
+    {
+      "exec": false,
+      "path": "tests/test_clip.py",
+      "sha256": "41b3ffb360fbbe75faed9f54e4fbb72469a55a53d9e972db98a6290a8bd4a173",
+      "size": 6508
+    },
+    {
+      "exec": false,
+      "path": "tests/test_clip_slot.py",
+      "sha256": "2076212d02287ab8e0eb2dce5b9aab669bf50bdfa39f0b3306cdc726c303b618",
+      "size": 1770
+    },
+    {
+      "exec": false,
+      "path": "tests/test_song.py",
+      "sha256": "34bed1b76ba9ab8f196a54ecd1327858f0978a01524b2ad0bae6900abd30ad82",
+      "size": 8282
+    },
+    {
+      "exec": false,
+      "path": "tests/test_track.py",
+      "sha256": "77c22dbd1166fa8c4aa5e4d395797fcf95c28f2ae87cdf90262f06c205a7b62d",
+      "size": 5139
+    },
+    {
+      "exec": false,
+      "path": "tests/test_view.py",
+      "sha256": "4fe3bfc2c2524ef41c8205a7145b99be59cdc6f6d898646fe255850af17bb9c2",
+      "size": 748
+    }
+  ],
+  "ref": "0ca68214bd62c9b5cb641ca34006cfd70ba94430",
+  "refused": [],
+  "source": "https://github.com/ideoforms/AbletonOSC.git",
+  "source_kind": "git",
+  "specimen_sha256": "418b22faaa4b24e176dd61aada31d5ce8d9a1fffd12a70df1d53fab268a9f1fb",
+  "symlinks_removed": [],
+  "tool": "harvest-moon 0.3.0"
+}

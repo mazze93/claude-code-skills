@@ -39,12 +39,30 @@ MUTANTS = [
     ("table-row pipe exclusion", 'if rid == "R-PIPE-SH" and table_row:', "if False:"),
     ("leading BOM exclusion", 'scan = line[1:] if n == 1 and line.startswith("\\ufeff") else line', "scan = line"),
     ("stdin-program -c exclusion", r"(?!\s+-c\b)(?!\s+[\w./-]+\.sh\b)", ""),
+    ("R-EXEC rule", '("R-EXEC", "exec", "high",', '("R-EXEC-OFF", "exec", "high",'),
+    ("R-SUBPROCESS rule", '("R-SUBPROCESS", "exec", "high",', '("R-SUBPROCESS-OFF", "exec", "high",'),
+    ("R-BIND-ALL rule", '("R-BIND-ALL", "network", "high",', '("R-BIND-ALL-OFF", "network", "high",'),
+    ("R-LISTEN socket-shaped arg", r"\.bind\s*\(\s*[(\d{]", r"\.bind\s*\("),
+    ("code-rule comment downgrade", "if rid in CODE_RULES and not is_md and COMMENT.match(line):", "if False:"),
+    ("leads skip Markdown", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if TEST_PATH.search(x[\"file\"]):"),
+    ("leads skip tests", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if is_markdown(x[\"file\"]):"),
+    ("leads severity floor", 'sev_at_least(x["severity"], "high"))):', 'sev_at_least(x["severity"], "info"))):'),
+    ("LEADS.md never clobbered", 'target = os.path.join(out, "LEADS.next.md")', "pass"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
 
 def main():
     src = open(TOOL, encoding="utf-8").read()
+    # Control: the unmutated tool must pass, or every "killed" below is meaningless
+    # (found on the ableton-live plugin: a flaky test was "killing" mutants).
+    control = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", HERE],
+                             cwd=os.path.dirname(HERE), capture_output=True, text=True, timeout=300,
+                             env={**os.environ, "HARVEST_MOON_TOOL": TOOL})
+    if control.returncode != 0:
+        print("CONTROL FAILED: the unmutated tool is red; fix that first\n" + control.stderr[-2000:])
+        return 1
+    print("control  unmutated tool is green")
     survivors = 0
     for name, old, new in MUTANTS:
         if src.count(old) != 1:

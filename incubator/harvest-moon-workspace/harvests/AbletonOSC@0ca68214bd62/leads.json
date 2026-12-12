@@ -1,0 +1,63 @@
+{
+  "commit": "0ca68214bd62c9b5cb641ca34006cfd70ba94430",
+  "leads": [
+    {
+      "claim": "",
+      "commit": "0ca68214bd62c9b5cb641ca34006cfd70ba94430",
+      "file": "abletonosc/osc_server.py",
+      "id": "L-01",
+      "lines": [
+        15,
+        27
+      ],
+      "primitive": "listens on every network interface, not just this machine",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-BIND-ALL",
+      "sample": "local_addr: Tuple[str, int] = ('0.0.0.0', OSC_LISTEN_PORT),",
+      "severity": "high",
+      "source": "https://github.com/ideoforms/AbletonOSC.git",
+      "standing": "unrun"
+    },
+    {
+      "claim": "",
+      "commit": "0ca68214bd62c9b5cb641ca34006cfd70ba94430",
+      "file": "client/client.py",
+      "id": "L-02",
+      "lines": [
+        29
+      ],
+      "primitive": "listens on every network interface, not just this machine",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-BIND-ALL",
+      "sample": "self.server = ThreadingOSCUDPServer((\"0.0.0.0\", client_port), dispatcher)",
+      "severity": "high",
+      "source": "https://github.com/ideoforms/AbletonOSC.git",
+      "standing": "unrun"
+    },
+    {
+      "claim": "",
+      "commit": "0ca68214bd62c9b5cb641ca34006cfd70ba94430",
+      "file": "pythonosc/osc_server.py",
+      "id": "L-03",
+      "lines": [
+        6,
+        21,
+        49,
+        89,
+        98
+      ],
+      "primitive": "opens a network port",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-LISTEN",
+      "sample": "import socketserver",
+      "severity": "medium",
+      "source": "https://github.com/ideoforms/AbletonOSC.git",
+      "standing": "unrun"
+    }
+  ],
+  "source": "https://github.com/ideoforms/AbletonOSC.git",
+  "tool": "harvest-moon 0.4.0"
+}

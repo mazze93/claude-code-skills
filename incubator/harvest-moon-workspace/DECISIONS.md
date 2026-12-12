@@ -56,3 +56,16 @@
   finding in itself.
 - The first harvest's INVENTORY was regenerated under the final rules (154 masked, was 175). HARVEST.md
   is unchanged: its unit list came from the earlier run, and the tool never overwrites a judgement.
+
+## 2026-12-12 · Rejections become leads (Mazze's idea), and the first lead
+- **Decision:** harvest-moon v0.4 adds `leads`. High exec/network/supply findings plus every listener, from code files
+  (not Markdown, not tests), grouped by rule and file. leads.json is deterministic; LEADS.md is written once, with
+  rules of engagement: a lead is not a vulnerability, probe only our own local copy, specimen code never runs,
+  disclose privately, and nothing is filed without Mazze. Tests + mutants 33/33 with a control.
+- **First lead, opendining/ableton-mcp-server L-02** (eval/exec of socket input, no auth). Static read: handle()
+  keeps reading after a malformed line. Measured: `probes/cross_protocol_lines.py`, our own stand-in that never evaluates
+  anything, shows a browser-shaped POST body dispatched as its own JSON line, with and without a trailing newline;
+  both controls ok across 4 runs. Standing: robust for the transport chain. **Browser delivery is unrun**, so this
+  is not yet a drive-by claim.
+- **Contrast:** ahujasid's whole-buffer framing makes cross-protocol impossible (gone). ClaudeLive frames by line,
+  so the token is its only stop; a new test sends a browser-shaped POST and proves it is refused.
