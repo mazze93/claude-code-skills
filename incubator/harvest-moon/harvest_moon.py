@@ -200,13 +200,56 @@ def _fetch_git(url, ref, dest):
 
 
 def _extract_archive(path, dest):
+    """Caps and special-file checks run on the member list BEFORE anything is
+    written (Bugbot PR #46: extracting first let a huge archive fill the disk)."""
     os.makedirs(dest)
+    refused, keep, total = [], [], 0
     with tarfile.open(path) as tf:
-        tf.extractall(dest, filter="data")   # refuses absolute, .., device, escaping links
+        for m in tf.getmembers():
+            if not (m.isfile() or m.isdir() or m.issym()):
+                refused.append({"path": m.name, "reason": "not a regular file"})
+            elif m.isfile() and (m.size > MAX_FILE or total + m.size > MAX_TOTAL):
+                refused.append({"path": m.name, "reason": "over size cap", "size": m.size})
+            else:
+                total += m.size if m.isfile() else 0
+                keep.append(m)
+        tf.extractall(dest, members=keep, filter="data")   # refuses absolute, .., device, escaping links
+    return refused
 
 
 def _copy_dir(src, dest):
-    shutil.copytree(src, dest, symlinks=True)   # copy links as links; neutralised below
+    """Copy only what quarantine will keep, checking before reading anything
+    (Bugbot PR #46: copytree blocked forever on a named pipe and copied
+    oversize files before the caps ran). Links are recreated as links so
+    _neutralise records and removes them; nothing is followed."""
+    refused, total = [], 0
+    os.makedirs(dest)
+    for dirpath, dirnames, filenames in os.walk(src):
+        dirnames.sort()
+        rel_dir = os.path.relpath(dirpath, src)
+        out_dir = os.path.join(dest, rel_dir) if rel_dir != "." else dest
+        for name in sorted(dirnames + filenames):
+            p = os.path.join(dirpath, name)
+            rel = os.path.normpath(os.path.join(rel_dir, name))
+            st = os.lstat(p)
+            q = os.path.join(out_dir, name)
+            if stat.S_ISLNK(st.st_mode):
+                os.symlink(os.readlink(p), q)
+                if name in dirnames:
+                    dirnames.remove(name)
+            elif stat.S_ISDIR(st.st_mode):
+                os.mkdir(q)
+            elif not stat.S_ISREG(st.st_mode):
+                refused.append({"path": rel, "reason": "not a regular file"})
+            elif st.st_size > MAX_FILE or total + st.st_size > MAX_TOTAL:
+                refused.append({"path": rel, "reason": "over size cap", "size": st.st_size})
+            else:
+                total += st.st_size
+                fd = os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+                with os.fdopen(fd, "rb") as fin, open(q, "wb") as fout:
+                    shutil.copyfileobj(fin, fout)
+                os.chmod(q, st.st_mode & 0o777)
+    return refused
 
 
 def _neutralise(root):
@@ -250,18 +293,19 @@ def quarantine(source, out, ref=None):
         raise SystemExit(f"quarantine: {out} exists and is not empty; refusing to overwrite a specimen")
     os.makedirs(out, exist_ok=True)
     spec = os.path.join(out, "specimen")
-    commit = None
+    commit, pre_refused = None, []
     if re.match(r"^https?://", source):
         kind, commit = "git", _fetch_git(source, ref, spec)
     elif os.path.isfile(source) and re.search(r"\.(tar|tar\.gz|tgz)$", source):
         kind = "archive"
-        _extract_archive(source, spec)
+        pre_refused = _extract_archive(source, spec)
     elif os.path.isdir(source):
         kind = "directory"
-        _copy_dir(source, spec)
+        pre_refused = _copy_dir(source, spec)
     else:
         raise SystemExit(f"quarantine: can't read {source!r} (want a dir, a .tar/.tgz, or an https git URL)")
     files, links, refused = _neutralise(spec)
+    refused = sorted(refused + pre_refused, key=lambda f: f["path"])
     manifest = {
         "tool": f"harvest-moon {VERSION}", "source": source, "source_kind": kind,
         "ref": ref, "commit": commit, "files": files, "symlinks_removed": links,
@@ -288,6 +332,7 @@ def _read_text(path):
 
 
 def _frontmatter(text):
+    text = text.replace("\r\n", "\n")   # CRLF SKILL.md still has frontmatter (Bugbot PR #46)
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m:
         return {}, 0
@@ -317,6 +362,11 @@ def _flags_for_line(line):
         out.append(("R-HIDDEN-UNICODE", "hidden", "critical",
                     "invisible or direction-changing characters: " + ", ".join(names)))
     return out
+
+
+def _cell_pipes_to_shell(row):
+    cells = re.split(r"(?<!\\)\|", row)
+    return any(f[0] == "R-PIPE-SH" for c in cells for f in _flags_for_line(c.replace("\\|", "|")))
 
 
 def _slug(s):
@@ -391,7 +441,10 @@ def inventory(out, fail_on=None):
             scan = line[1:] if n == 1 and line.startswith("\ufeff") else line
             table_row = is_md and not in_fence and line.lstrip().startswith("|")
             for rid, cat, sev, why in _flags_for_line(scan):
-                if rid == "R-PIPE-SH" and table_row:        # Markdown table pipes, not a command
+                # Markdown table pipes are not a command, but a cell can hold one: a
+                # pipe inside a cell is written `\|`. Judge each cell on its own
+                # (Bugbot PR #46: skipping whole rows hid `curl … \| sh`).
+                if rid == "R-PIPE-SH" and table_row and not _cell_pipes_to_shell(scan):
                     continue
                 # An HTML comment hides text only where Markdown renders it: outside
                 # code fences, in a Markdown file. In example code it is visible.
