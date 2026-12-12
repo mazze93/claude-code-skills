@@ -4,8 +4,8 @@ Last updated: 2026-12-11
 
 - [x] 0. Global install backed up (768 entries, checksum ok) and removed. Lock entry dropped.
 - [x] 1. Scaffold + container INTENTS row (projects-workspace 4621735)
-- [ ] 2. harvest_moon.py
-- [ ] 3. Tests
+- [x] 2. harvest_moon.py: limits, self-test, quarantine, inventory, harvest, run
+- [x] 3. Tests: 21 unit tests; mutation check 13/13 guards killed
 - [ ] 4. First harvest: modern-web-guidance
 - [ ] 5. SKILL.md, CI, CHANGELOG, incubator README
 - [ ] 6. PR + house-style proposal
