@@ -507,9 +507,21 @@ class PrivateFirst(unittest.TestCase):
 
     def test_every_writing_stage_is_guarded(self):
         import inspect
-        for fn in (hm.quarantine, hm.harvest, hm.leads, hm.sweep):
+        for fn in (hm.quarantine, hm.inventory, hm.harvest, hm.leads, hm.sweep):
             first = inspect.getsource(fn).split("\n")[1].strip()
             self.assertEqual(first, "private_destination(out)", fn.__name__)
+
+    def test_no_writing_stage_is_unguarded(self):
+        # Bugbot PR #53: inventory wrote files and had no guard. Any function here that
+        # writes into `out` must start with the guard; find them by what they call.
+        import inspect
+        for name, fn in inspect.getmembers(hm, inspect.isfunction):
+            if fn.__module__ != hm.__name__ or name.startswith("_") or name == "main":
+                continue
+            src = inspect.getsource(fn)
+            params = list(inspect.signature(fn).parameters)
+            if "out" in params and ("write_new(" in src or 'open(os.path.join(out' in src):
+                self.assertIn("private_destination(out)", src.split("\n")[1], name)
 
     def test_three_copies_of_the_guard_agree(self):
         import importlib.util as iu
