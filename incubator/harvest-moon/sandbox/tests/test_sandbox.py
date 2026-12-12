@@ -176,6 +176,10 @@ class Plan(unittest.TestCase):
         self.assertTrue(sb._holds_home(home))
         self.assertTrue(sb._holds_home("/"))
         self.assertFalse(sb._holds_home(self.d["spec"]))
+        # Same folder, different spelling: works on case-sensitive Linux too (CI
+        # found the case-only test skipped there and the identity mutant survived).
+        self.assertTrue(sb._holds_home(home + "/."))
+        self.assertTrue(sb._holds_home(os.path.dirname(home) + "/./"))
 
     def test_mount_syntax_injection_refused(self):
         # Real directories, so only the character check can refuse them.
