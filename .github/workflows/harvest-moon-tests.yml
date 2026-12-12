@@ -13,8 +13,8 @@ jobs:
   harvest-moon:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.13'   # tarfile's data filter needs 3.12+
       - name: Self-test
@@ -26,4 +26,14 @@ jobs:
       # Each guard disabled on its own must turn the suite red.
       - name: Mutation check
         working-directory: incubator/harvest-moon
+        run: python3 -I tests/mutation_check.py
+      # The sandbox's guards need no docker to test; the docker run itself is
+      # checked locally by `sandbox.py check` (evidence in the workspace).
+      - name: Sandbox self-test and tests
+        working-directory: incubator/harvest-moon/sandbox
+        run: |
+          python3 -I sandbox.py self-test
+          python3 -m unittest discover -s tests -v
+      - name: Sandbox mutation check
+        working-directory: incubator/harvest-moon/sandbox
         run: python3 -I tests/mutation_check.py

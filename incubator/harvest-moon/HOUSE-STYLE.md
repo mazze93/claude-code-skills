@@ -50,6 +50,13 @@ A failure is something you recover from, not something the tool learns from.
     GHSA advisory on our dependencies, is a confirmed bug primitive. Triage whether it is
     reachable, then hunt its variants in our own code. First catch: GHSA-r3h5 (Astro,
     case-variant path) found the same class in the sandbox's home guard (2d27c31).
+14. **Reap what you sow: dogfood the working copy.** Tests prove a tool against fixtures;
+    using it proves it against us. Point each tool at our own live state before calling it
+    done: the real `ws` you'd type, the sandbox's `run` on our own code, harvest-moon on
+    our own plugin. The first dogfood pass found five things no test had: a probe that read
+    only the first reply line, a false positive on "no npx/uvx", a stopped daemon reported
+    as a missing image, OrbStack not staying up, and a merged command absent from the
+    checkout Mazze actually runs.
 
 ## Not the size that matters
 
