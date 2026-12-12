@@ -29,6 +29,11 @@ jobs:
         run: python3 -I tests/mutation_check.py
       # The sandbox's guards need no docker to test; the docker run itself is
       # checked locally by `sandbox.py check` (evidence in the workspace).
+      - name: Advisories self-test and mutation check
+        working-directory: incubator/harvest-moon
+        run: |
+          python3 -I advisories.py self-test
+          python3 -I tests/mutation_check_advisories.py
       - name: Sandbox self-test and tests
         working-directory: incubator/harvest-moon/sandbox
         run: |
