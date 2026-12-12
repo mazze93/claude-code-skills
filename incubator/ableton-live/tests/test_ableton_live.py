@@ -226,6 +226,27 @@ class Wire(Base):
         big = b"x" * (core.MAX_LINE + 10)
         self.assertEqual(self.roundtrip(b, None, raw=big)["error"], "request too large")
 
+    def test_browser_shaped_post_reaches_the_line_reader_but_is_refused_for_the_token(self):
+        # ClaudeLive frames by line, like opendining (lead L-02): an HTTP body DOES arrive as its
+        # own JSON line. The token is the only thing that stops it. This proves it does.
+        b = self.start()
+        body = json.dumps({"id": 9, "cmd": "set_tempo", "args": {"bpm": 66}}).encode() + b"\n"
+        req = (b"POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://example.invalid\r\n"
+               b"Content-Type: text/plain\r\nContent-Length: " + str(len(body)).encode() + b"\r\n\r\n" + body)
+        c = socket.create_connection(("127.0.0.1", b.port), timeout=2)
+        self.addCleanup(c.close)
+        c.sendall(req); c.setblocking(False)
+        buf, deadline = b"", time.time() + 3
+        while buf.count(b"\n") < 7 and time.time() < deadline:
+            b.poll()
+            try:
+                buf += c.recv(65536)
+            except BlockingIOError:
+                time.sleep(0.005)
+        replies = [json.loads(l) for l in buf.splitlines() if l.strip()]
+        self.assertIn({"id": 9, "ok": False, "error": "unauthorized"}, replies)   # the body was read, then refused
+        self.assertEqual(self.song.tempo, 120.0)
+
     def test_client_count_is_bounded(self):
         b = self.start()
         # Connect one at a time, polling in between, as Live's ticks would. Past the

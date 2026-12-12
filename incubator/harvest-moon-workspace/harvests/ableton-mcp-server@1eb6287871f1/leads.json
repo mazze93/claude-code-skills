@@ -1,0 +1,62 @@
+{
+  "commit": "1eb6287871f1b551932abf3160121d17a4542d92",
+  "leads": [
+    {
+      "claim": "",
+      "commit": "1eb6287871f1b551932abf3160121d17a4542d92",
+      "file": ".github/workflows/tests.yml",
+      "id": "L-01",
+      "lines": [
+        19,
+        22
+      ],
+      "primitive": "fetches and runs a package",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-RUNNER",
+      "sample": "run: uvx ruff check .",
+      "severity": "high",
+      "source": "https://github.com/opendining/ableton-mcp-server.git",
+      "standing": "unrun"
+    },
+    {
+      "claim": "",
+      "commit": "1eb6287871f1b551932abf3160121d17a4542d92",
+      "file": "ableton/__init__.py",
+      "id": "L-02",
+      "lines": [
+        153,
+        164
+      ],
+      "primitive": "executes code built from data",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-EXEC",
+      "sample": "value = eval(code, scope)",
+      "severity": "high",
+      "source": "https://github.com/opendining/ableton-mcp-server.git",
+      "standing": "unrun"
+    },
+    {
+      "claim": "",
+      "commit": "1eb6287871f1b551932abf3160121d17a4542d92",
+      "file": "ableton/__init__.py",
+      "id": "L-03",
+      "lines": [
+        11,
+        33,
+        71
+      ],
+      "primitive": "opens a network port",
+      "probe": "",
+      "reachability": "",
+      "rule": "R-LISTEN",
+      "sample": "import socketserver",
+      "severity": "medium",
+      "source": "https://github.com/opendining/ableton-mcp-server.git",
+      "standing": "unrun"
+    }
+  ],
+  "source": "https://github.com/opendining/ableton-mcp-server.git",
+  "tool": "harvest-moon 0.4.0"
+}

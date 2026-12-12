@@ -1,0 +1,35 @@
+{
+  "controls_ok": true,
+  "lead": "opendining/ableton-mcp-server@1eb62878 handler loop",
+  "not_shown": "whether a real browser sends the request (Private Network Access, port blocking)",
+  "probe": "cross_protocol_lines",
+  "results": [
+    {
+      "case": "positive control: plain NDJSON line",
+      "dispatched": [
+        "{\"code\": \"probe\"}\n"
+      ],
+      "lines_seen": 1
+    },
+    {
+      "case": "negative control: HTTP POST, non-JSON body",
+      "dispatched": [],
+      "lines_seen": 9
+    },
+    {
+      "case": "HTTP POST, JSON body with trailing newline",
+      "dispatched": [
+        "{\"code\": \"probe\"}\n"
+      ],
+      "lines_seen": 9
+    },
+    {
+      "case": "HTTP POST, JSON body without newline, client closes",
+      "dispatched": [
+        "{\"code\": \"probe\"}"
+      ],
+      "lines_seen": 9
+    }
+  ],
+  "runs_specimen_code": false
+}
