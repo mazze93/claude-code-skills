@@ -47,7 +47,7 @@ import tarfile
 import tempfile
 import unicodedata
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MAX_FILE = 4 << 20          # files bigger than this are recorded, not kept
 MAX_TOTAL = 200 << 20       # whole specimen
 SEVERITIES = ("info", "medium", "high", "critical")
@@ -92,7 +92,7 @@ MODEL HANDOFF
 # records cite them.
 RULES = [
     ("R-PIPE-SH", "exec", "critical",
-     r"\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|\|\s*(?:python3?|node|perl|ruby)\b(?!\S)",
+     r"(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|(?<!\|)\|(?!\|)\s*(?:python3?|node|perl|ruby)\b(?!\S)",
      "pipes something into an interpreter"),
     ("R-RUNNER", "exec", "high",
      r"\b(?:npx|pnpx|bunx|uvx|pipx\s+run|yarn\s+dlx|pnpm\s+dlx|deno\s+run)\b",
@@ -135,6 +135,10 @@ STOP = set("""this that with from have will your what when then than they them t
 these those into only also just more most must should would could about which while where
 using used uses each other such some very like make made does done here over under after
 before because file files skill skills code example examples true false none null""".split())
+
+
+def is_markdown(path):
+    return path.lower().endswith((".md", ".mdx", ".markdown"))
 
 
 def sev_at_least(sev, floor):
@@ -361,10 +365,23 @@ def inventory(out, fail_on=None):
             fm, fm_end = _frontmatter(text)
             skills.append({"path": rel, "name": fm.get("name"), "description": fm.get("description", "")})
         line_flags = {}
+        is_md = rel.lower().endswith((".md", ".mdx", ".markdown"))
+        is_skill = os.path.basename(rel) == "SKILL.md"
+        in_fence = False
         for n, line in enumerate(text.splitlines(), 1):
+            if is_md and line.lstrip().startswith(("```", "~~~")):
+                in_fence = not in_fence
             for host in URL.findall(line):
                 domains[host.lower()] = domains.get(host.lower(), 0) + 1
             for rid, cat, sev, why in _flags_for_line(line):
+                # An HTML comment hides text only where Markdown renders it: outside
+                # code fences, in a Markdown file. In example code it is visible.
+                if rid == "R-HTML-COMMENT" and (not is_md or in_fence):
+                    continue
+                # Coercion steers the agent only from SKILL.md; elsewhere "MANDATORY:"
+                # is ordinary technical wording (420 such hits in modern-web-guidance).
+                if rid == "R-COERCE" and not is_skill:
+                    sev, why = "info", why + " (outside SKILL.md: likely technical wording)"
                 # Wording that pushes the agent to use the skill matters most in the
                 # frontmatter description, which decides when the skill triggers.
                 if rid == "R-COERCE" and n <= fm_end:
@@ -455,7 +472,7 @@ def _our_corpus(paths):
     return corpus
 
 
-def harvest(out, ours, controls=5, top=25):
+def harvest(out, ours, controls=10, top=25):
     with open(os.path.join(out, "INVENTORY.json"), encoding="utf-8") as fh:
         inv = json.load(fh)
     spec = os.path.join(out, "specimen")
@@ -463,8 +480,14 @@ def harvest(out, ours, controls=5, top=25):
     if not corpus:
         raise SystemExit("harvest: --ours matched no .md files; novelty can't be scored against nothing")
     cache, rows = {}, []
+    # Method lives in SKILL.md, and there it is usually wrapped around the very command
+    # that got the unit masked. Those units are listed for reading, never for copying.
+    method = [u for u in inv["units"] if u["masked"] and os.path.basename(u["file"]) == "SKILL.md"]
     for u in inv["units"]:
-        if u["masked"] or u["words"] < 25:
+        # Only Markdown prose competes. v0.1 ranked SVG artwork and the licence first:
+        # their vocabulary is "novel" because it isn't prose (first live review).
+        if (u["masked"] or u["words"] < 25 or not is_markdown(u["file"])
+                or LICENSE_FILE.match(os.path.basename(u["file"]))):
             continue
         if u["file"] not in cache:
             cache[u["file"]] = (_read_text(os.path.join(spec, u["file"])) or "").splitlines()
@@ -486,7 +509,7 @@ def harvest(out, ours, controls=5, top=25):
     # which is which from position. The key goes at the end of the file.
     review = sorted([("R", r) for r in ranked] + [("C", r) for r in ctrl],
                     key=lambda t: sha256_bytes((inv["specimen_sha256"] + t[1]["id"]).encode()))
-    md = _harvest_md(inv, review, ours)
+    md = _harvest_md(inv, review, ours, method)
     target = os.path.join(out, "HARVEST.md")
     if os.path.exists(target):
         target = os.path.join(out, "HARVEST.next.md")
@@ -495,11 +518,11 @@ def harvest(out, ours, controls=5, top=25):
     else:
         write_new(target, md)
     print(f"STAGE harvest: {len(ranked)} ranked + {len(ctrl)} control units for review, "
-          f"{inv['units_masked']} masked, wrote {os.path.basename(target)}")
+          f"{len(method)} method units, {inv['units_masked']} masked, wrote {os.path.basename(target)}")
     return 0
 
 
-def _harvest_md(inv, review, ours):
+def _harvest_md(inv, review, ours, method=()):
     lic = inv["licences"]
     L = [f"# Harvest: {_md_cell(inv['source'])}", "",
          f"Commit `{inv['commit'] or '-'}` · specimen `{inv['specimen_sha256'][:16]}…` · "
@@ -520,6 +543,9 @@ def _harvest_md(inv, review, ours):
     for n, (_, r) in enumerate(review, 1):
         closest = os.path.relpath(r["closest"], os.path.commonpath([r["closest"]] + list(ours))) if r["closest"] else "-"
         L.append(f"| {n} | `{_md_cell(r['id'])}` | {r['words']} | `{_md_cell(closest)}` | {r['overlap']} | |")
+    L += ["", "## Method units (masked: read for method, re-author without the flagged part, never copy)", "",
+          "| Unit | Flags |", "|---|---|"]
+    L += [f"| `{_md_cell(u['id'])}` | {', '.join(u['flags'])} |" for u in method] or ["| (none) | |"]
     L += ["", "## Idea ledger", "",
           "| Idea | From (unit ids) | Lands in (our file) | Adaptation | Sources | Standing | Check | Status |",
           "|---|---|---|---|---|---|---|---|",
@@ -605,10 +631,10 @@ def main(argv=None):
     q = sub.add_parser("quarantine"); q.add_argument("source"); q.add_argument("--out", required=True); q.add_argument("--ref")
     i = sub.add_parser("inventory"); i.add_argument("dir"); i.add_argument("--fail-on", choices=SEVERITIES)
     h = sub.add_parser("harvest"); h.add_argument("dir"); h.add_argument("--ours", action="append", required=True)
-    h.add_argument("--controls", type=int, default=5); h.add_argument("--top", type=int, default=25)
+    h.add_argument("--controls", type=int, default=10); h.add_argument("--top", type=int, default=25)
     r = sub.add_parser("run"); r.add_argument("source"); r.add_argument("--out", required=True)
     r.add_argument("--ref"); r.add_argument("--ours", action="append", required=True)
-    r.add_argument("--controls", type=int, default=5); r.add_argument("--top", type=int, default=25)
+    r.add_argument("--controls", type=int, default=10); r.add_argument("--top", type=int, default=25)
     a = ap.parse_args(argv)
     if a.cmd == "limits":
         print(LIMITS, end="")

@@ -27,6 +27,11 @@ MUTANTS = [
     ("unit masking", "masked=worst >= SEVERITIES.index(MASK_AT))", "masked=False)"),
     ("fence-aware headings", "m = None if in_fence else HEADING.match(line)", "m = HEADING.match(line)"),
     ("never clobber HARVEST.md", 'target = os.path.join(out, "HARVEST.next.md")', "pass"),
+    ("logical-OR exclusion", r"(?<!\|)\|(?!\|)\s*(?:python3?", r"\|\s*(?:python3?"),
+    ("HTML comment fence scope", 'if rid == "R-HTML-COMMENT" and (not is_md or in_fence):', "if False:"),
+    ("coercion SKILL.md scope", 'if rid == "R-COERCE" and not is_skill:', "if False:"),
+    ("prose-only candidates", "or not is_markdown(u[\"file\"])", "or False"),
+    ("method units listed", 'and os.path.basename(u["file"]) == "SKILL.md"]', 'and False]'),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
