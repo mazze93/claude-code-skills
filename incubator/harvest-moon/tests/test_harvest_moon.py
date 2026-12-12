@@ -461,3 +461,12 @@ class DogfoodFindings(unittest.TestCase):
         # one negated, one real: still flagged
         self.assertIn("R-RUNNER", ids("No uvx needed; just run npx foo."))
         self.assertIn("R-RUNNER", ids("Nothing to install: npx foo"))
+
+
+class BugbotPR51(unittest.TestCase):
+    def test_bind_all_is_not_a_substring_of_other_addresses(self):
+        ids = lambda line: {f[0] for f in hm._flags_for_line(line)}
+        for line in ("allow 10.0.0.0/8", "route 100.0.0.0", "ip 0.0.0.01", "v 10.0.0.0.1"):
+            self.assertNotIn("R-BIND-ALL", ids(line), line)
+        for line in ('s.bind(("0.0.0.0", 80))', "listen 0.0.0.0:8080", "HOST=0.0.0.0", "binds to 0.0.0.0."):
+            self.assertIn("R-BIND-ALL", ids(line), line)

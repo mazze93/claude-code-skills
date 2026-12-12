@@ -139,7 +139,7 @@ RULES = [
      r"\bsubprocess\.\w+|\bos\.(?:system|popen|exec[lv]p?e?)\s*\(|\bchild_process\b|\bexecSync\s*\(",
      "starts another program"),
     ("R-BIND-ALL", "network", "high",
-     r"0\.0\.0\.0|\bINADDR_ANY\b|\.bind\(\s*\(\s*(?:''|\"\"|'::'|\"::\")\s*,",
+     r"(?<![\d.])0\.0\.0\.0(?!\.?\d)|\bINADDR_ANY\b|\.bind\(\s*\(\s*(?:''|\"\"|'::'|\"::\")\s*,",
      "listens on every network interface, not just this machine"),
     ("R-LISTEN", "network", "medium",
      r"\.bind\s*\(\s*[(\d{]|\.listen\s*\(|\bcreate(?:Socket|Server)\s*\(|\bsocketserver\b",

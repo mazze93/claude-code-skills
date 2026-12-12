@@ -80,8 +80,10 @@ body = req("not-the-token")
 browser = (b"POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: text/plain\r\n"
            b"Content-Length: " + str(len(body)).encode() + b"\r\n\r\n" + body)
 
-# One reply per non-empty line the server sees: request line, 3 headers, body.
-lines_sent = sum(1 for l in browser.split(b"\n") if l.strip(b"\r"))
+# One reply per line the server reads, the blank "\r\n" too: request line, 3
+# headers, blank, body = 6. Counting only non-empty lines stopped one short of
+# the body's reply (Bugbot PR #51); r2 got it by timing luck.
+lines_sent = browser.count(b"\n")
 results = {
     "browser-post": exchange(browser, lines_sent),
     "wrong-token": exchange(req("x" * 64), 1),
@@ -90,7 +92,8 @@ results = {
 bp = results["browser-post"]
 verdict = {
     "browser-post: no line accepted": bool(bp) and not any(r.get("ok") is True for r in bp),
-    "browser-post: body dispatched and refused for the token": any(r.get("error") == "unauthorized" for r in bp),
+    "browser-post: one reply per line": len(bp) == lines_sent,
+    "browser-post: body (last line) refused for the token": bool(bp) and bp[-1].get("error") == "unauthorized",
     "wrong-token refused": [r.get("error") for r in results["wrong-token"]] == ["unauthorized"],
     "control ping answered": [r.get("ok") for r in results["ping"]] == [True],
 }

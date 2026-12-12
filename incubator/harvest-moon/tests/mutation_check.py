@@ -59,6 +59,7 @@ MUTANTS = [
     ("archive specials before extract", "if not (m.isfile() or m.isdir() or m.issym()):", "if False:"),
     ("negated runner exclusion", 'if rid == "R-RUNNER" and all(', 'if False and all('),
     ("negation must be all runners", "and all(NEGATED.search", "and any(NEGATED.search"),
+    ("bind-all address boundary", "(?<![\\d.])0\\.0\\.0\\.0(?!\\.?\\d)", "0\\.0\\.0\\.0"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
