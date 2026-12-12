@@ -43,6 +43,13 @@ The stages can also run one at a time: `quarantine`, `inventory [--fail-on high]
 | inventory | `INVENTORY.json`, `INVENTORY.md` | Byte-identical across runs. Line-level findings with a rule id and severity; Markdown split into units; a unit is masked at high or critical. |
 | harvest | `HARVEST.md` (or `HARVEST.next.md`) | Ranked prose units plus seeded random controls, interleaved. Masked `SKILL.md` units listed separately for method. Never overwrites a judgement. |
 | sweep | `SWEEP.md`, `SWEEP.json` | One verdict per installed skill: critical / same pattern / runs packages / pushy trigger / clean by rules. Provenance from the lock or the link target. |
+| leads | `leads.json`, `LEADS.md` (or `LEADS.next.md`) | Rejected exec/network/supply findings in code (not docs or tests), grouped per rule and file, under written rules of engagement. Never overwrites a triage. |
+| sandbox (`sandbox/sandbox.py`) | `<evidence>/`, `<evidence>.run.json` | Runs a probe against a specimen in an OrbStack container: no network, read-only, no capabilities, non-root, digest-pinned image. `locks.py` proves 12 locks from inside first; `check` has a network-on control. See `sandbox.py limits`. |
+| advisories (`advisories.py`) | `raw/`, `FETCH.json`, `advisories.json`, `ADVISORIES.md` | The fleet's open Dependabot alerts as leads, with a per-CWE variant-hunt hint. GET-only. **Refuses any destination that is not a GitHub-confirmed private repo or outside git.** |
+
+**Where records go.** This repo is public. Leads about third-party code and anything
+naming private repos' vulnerabilities belong in the private container
+(`projects-workspace/docs/audits/`), never under `incubator/harvest-moon-workspace/`.
 
 Commit `MANIFEST.json`, `INVENTORY.md` and `HARVEST*.md`. Never commit `specimen/` or
 `INVENTORY.json`: they are third-party text, and quarantine regenerates them exactly
