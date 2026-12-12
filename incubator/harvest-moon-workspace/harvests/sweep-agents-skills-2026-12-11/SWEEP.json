@@ -1,0 +1,1150 @@
+{
+  "root": "/Users/daedalus/.agents/skills",
+  "skills": [
+    {
+      "counts": {
+        "critical": 1,
+        "high": 283,
+        "info": 492,
+        "medium": 550
+      },
+      "files": 374,
+      "name": "cloudflare",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/cloudflare",
+      "rules": [
+        "R-AUTOYES",
+        "R-FETCH",
+        "R-INSTALL",
+        "R-PERMS",
+        "R-PIPE-SH",
+        "R-RUNNER",
+        "R-TELEMETRY",
+        "R-UNPINNED"
+      ],
+      "verdict": "critical: hidden text or pipe-to-shell"
+    },
+    {
+      "counts": {
+        "critical": 1,
+        "high": 0,
+        "info": 7,
+        "medium": 3
+      },
+      "files": 2,
+      "name": "hf-cli",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-INSTALL",
+        "R-PIPE-SH",
+        "R-TELEMETRY"
+      ],
+      "verdict": "critical: hidden text or pipe-to-shell"
+    },
+    {
+      "counts": {
+        "critical": 1,
+        "high": 0,
+        "info": 3,
+        "medium": 1
+      },
+      "files": 1,
+      "name": "origin",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-PIPE-SH"
+      ],
+      "verdict": "critical: hidden text or pipe-to-shell"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 13,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "find-skills",
+      "provenance": "lock: vercel-labs/skills @76a98a285cb0",
+      "rules": [
+        "R-AUTOYES",
+        "R-RUNNER"
+      ],
+      "verdict": "same pattern: unpinned or auto-yes package runs"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 2,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 3,
+      "name": "web-perf",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/web-perf",
+      "rules": [
+        "R-PERMS",
+        "R-RUNNER",
+        "R-UNPINNED"
+      ],
+      "verdict": "same pattern: unpinned or auto-yes package runs"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 34,
+        "info": 14,
+        "medium": 36
+      },
+      "files": 1,
+      "name": "agent-sdk-create-agent",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-AUTOYES",
+        "R-HTML-COMMENT",
+        "R-INSTALL",
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 2,
+        "info": 2,
+        "medium": 6
+      },
+      "files": 20,
+      "name": "agents-sdk",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-INSTALL",
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 19,
+        "info": 13,
+        "medium": 36
+      },
+      "files": 16,
+      "name": "basin",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-RUNNER",
+        "R-TELEMETRY"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 3,
+        "info": 6,
+        "medium": 1
+      },
+      "files": 2,
+      "name": "cf-cli",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-INSTALL",
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 7,
+        "info": 2,
+        "medium": 12
+      },
+      "files": 6,
+      "name": "cloudflare-email-service",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-RUNNER",
+        "R-TELEMETRY"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 2,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "nextjs-on-cloudflare",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 6,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 2,
+      "name": "run-mazze-leczzare-blog",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/run-mazze-leczzare-blog",
+      "rules": [
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 1,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 1,
+      "name": "sandbox-migrate-to-next",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-INSTALL",
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 1,
+        "info": 0,
+        "medium": 3
+      },
+      "files": 1,
+      "name": "ship",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/ship",
+      "rules": [
+        "R-FETCH",
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 3,
+        "info": 33,
+        "medium": 118
+      },
+      "files": 382,
+      "name": "synced",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-COERCE",
+        "R-FETCH",
+        "R-HTML-COMMENT",
+        "R-INSTALL",
+        "R-PERMS",
+        "R-RUNNER",
+        "R-TELEMETRY"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 3,
+        "info": 79,
+        "medium": 19
+      },
+      "files": 13,
+      "name": "turnstile-spin",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-PERMS",
+        "R-RUNNER"
+      ],
+      "verdict": "runs packages (pinned or named; review)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "apple-notes-deduplication",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 4,
+      "name": "asset-deduplication",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 1,
+      "name": "automate",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "autopilot",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 53,
+        "medium": 22
+      },
+      "files": 28,
+      "name": "bounty-scope-check",
+      "provenance": "lock: GitHubBounty/bounty-scope-check @6f7fb471d1b4",
+      "rules": [
+        "R-INSTALL",
+        "R-PERMS",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 8
+      },
+      "files": 15,
+      "name": "canvas",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-INSTALL",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 2,
+        "medium": 26
+      },
+      "files": 24,
+      "name": "chrome-extensions",
+      "provenance": "lock: GoogleChrome/modern-web-guidance @64a6d708f5a4",
+      "rules": [
+        "R-FETCH",
+        "R-PERMS",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 2,
+        "medium": 0
+      },
+      "files": 3,
+      "name": "claude-md-audit",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/claude-md-audit",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 2,
+        "medium": 6
+      },
+      "files": 7,
+      "name": "cloudflare-one",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/cloudflare-one",
+      "rules": [
+        "R-PERMS",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 2
+      },
+      "files": 1,
+      "name": "cloudflare-one-migrations",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 3,
+      "name": "component-factory",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/component-factory",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "concurrency-probe",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/concurrency-probe",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "corroborate",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/corroborate",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 3
+      },
+      "files": 1,
+      "name": "create-hook",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "create-rule",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "create-skill",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "create-subagent",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 11
+      },
+      "files": 2,
+      "name": "decision-telemetry",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/decision-telemetry",
+      "rules": [
+        "R-PERMS",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 1,
+      "name": "deploy-with-vercel",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 5
+      },
+      "files": 1,
+      "name": "disk-audit",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/disk-audit",
+      "rules": [
+        "R-INSTALL",
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 4,
+        "medium": 1
+      },
+      "files": 4,
+      "name": "durable-objects",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 1
+      },
+      "files": 4,
+      "name": "engram",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/engram",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "frontend-design",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/frontend-design",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 1
+      },
+      "files": 2,
+      "name": "gateway-workers",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "get-tsconfig",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "git-forensics",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/git-forensics",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "goal",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 6
+      },
+      "files": 1,
+      "name": "import-to-claude-code",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-HTML-COMMENT",
+        "R-PERMS",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 3,
+        "medium": 1
+      },
+      "files": 3,
+      "name": "inbox",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "k2",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "local-swarm",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/local-swarm",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "loop",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "migrate-to-skills",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "muster-triage",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/muster-triage",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "new-repo",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "offsite-backup",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "onboard",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 3
+      },
+      "files": 6,
+      "name": "pr-triage",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/pr-triage",
+      "rules": [
+        "R-INSTALL"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 2
+      },
+      "files": 1,
+      "name": "precise-coding-assistant",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-FETCH",
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 4
+      },
+      "files": 1,
+      "name": "read-arxiv-paper",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/read-arxiv-paper",
+      "rules": [
+        "R-FETCH"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "rename-chat",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "review",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "review-bugbot",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "review-security",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 2,
+        "medium": 0
+      },
+      "files": 3,
+      "name": "sandbox-next",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "sandbox-stable",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 12,
+        "medium": 1
+      },
+      "files": 1,
+      "name": "sdk",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-INSTALL"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "session-journal",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/session-journal",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "share",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "shell",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "split-to-prs",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "statusline",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 4,
+      "name": "stratum-project-init",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/stratum-project-init",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "touchstone",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 3
+      },
+      "files": 2,
+      "name": "transcript-handoff",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/transcript-handoff",
+      "rules": [
+        "R-HTML-COMMENT"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 2
+      },
+      "files": 1,
+      "name": "update-cli-config",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 12
+      },
+      "files": 1,
+      "name": "update-cursor-settings",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 8,
+      "name": "visualize",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 9,
+        "medium": 2
+      },
+      "files": 4,
+      "name": "workers-best-practices",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [
+        "R-PERMS",
+        "R-TELEMETRY"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "medium": 0
+      },
+      "files": 2,
+      "name": "workers-profiling",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "medium": 1
+      },
+      "files": 2,
+      "name": "workspace-sync",
+      "provenance": "link: /Users/daedalus/Projects/skills/claude-code-skills/skills/workspace-sync",
+      "rules": [
+        "R-PERMS"
+      ],
+      "verdict": "clean by rules (see limits)"
+    },
+    {
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "info": 2,
+        "medium": 0
+      },
+      "files": 1,
+      "name": "wrangler",
+      "provenance": "unknown (not in lock, not a link)",
+      "rules": [],
+      "verdict": "clean by rules (see limits)"
+    }
+  ],
+  "tool": "harvest-moon 0.2.0"
+}

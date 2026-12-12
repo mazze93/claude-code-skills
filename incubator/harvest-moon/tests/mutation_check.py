@@ -1,0 +1,69 @@
+"""Disable each guard in harvest_moon.py on its own, in a scratch copy, and
+require the test suite to go red. A guard whose removal leaves the suite green
+is a guard nothing tests. Exit 1 if any mutant survives.
+
+    python3 -I tests/mutation_check.py      (from incubator/harvest-moon)
+"""
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.join(os.path.dirname(HERE), "harvest_moon.py")
+
+# (name, exact source text, replacement). Each text must occur exactly once.
+MUTANTS = [
+    ("tar data filter", 'tf.extractall(dest, filter="data")', 'tf.extractall(dest, filter="fully_trusted")'),
+    ("symlink removal", "                os.unlink(p)\n                continue\n            if name in dirnames:",
+                        "                continue\n            if name in dirnames:"),
+    ("exec-bit strip", "            os.chmod(p, 0o444)", "            pass"),
+    ("size cap", "if st.st_size > MAX_FILE or", "if False and st.st_size > MAX_FILE or"),
+    ("https-only git", 'if not url.startswith("https://"):', 'if False:'),
+    ("git hooks off", '"core.hooksPath=" + os.devnull, ', ''),
+    ("overwrite refusal", 'if os.path.exists(out) and os.listdir(out):\n        raise SystemExit(f"quarantine:',
+                          'if False:\n        raise SystemExit(f"quarantine:'),
+    ("hidden-unicode rule", "    if HIDDEN.search(line):", "    if False:"),
+    ("description escalation", 'if rid == "R-COERCE" and n <= fm_end:', "if False:"),
+    ("unit masking", "masked=worst >= SEVERITIES.index(MASK_AT))", "masked=False)"),
+    ("fence-aware headings", "m = None if in_fence else HEADING.match(line)", "m = HEADING.match(line)"),
+    ("never clobber HARVEST.md", 'target = os.path.join(out, "HARVEST.next.md")', "pass"),
+    ("logical-OR exclusion", r"(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?-i:python3?", r"\|\s*(?:sudo\s+)?(?-i:python3?"),
+    ("HTML comment fence scope", 'if rid == "R-HTML-COMMENT" and (not is_md or in_fence):', "if False:"),
+    ("coercion SKILL.md scope", 'if rid == "R-COERCE" and not is_skill:', "if False:"),
+    ("prose-only candidates", "or not is_markdown(u[\"file\"])", "or False"),
+    ("method units listed", 'and os.path.basename(u["file"]) == "SKILL.md"]', 'and False]'),
+    ("sweep same-pattern verdict", 'if high & {"R-UNPINNED", "R-AUTOYES"}:', "if False:"),
+    ("URLs blanked before rules", 'bare = URL_FULL.sub(" ", line)', "bare = line"),
+    ("pinned auto-yes downgrade", 'if rid == "R-AUTOYES" and PINNED.search(bare)', "if False and PINNED.search(bare)"),
+    ("table-row pipe exclusion", 'if rid == "R-PIPE-SH" and table_row:', "if False:"),
+    ("leading BOM exclusion", 'scan = line[1:] if n == 1 and line.startswith("\\ufeff") else line', "scan = line"),
+    ("stdin-program -c exclusion", r"(?!\s+-c\b)(?!\s+[\w./-]+\.sh\b)", ""),
+    ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
+]
+
+
+def main():
+    src = open(TOOL, encoding="utf-8").read()
+    survivors = 0
+    for name, old, new in MUTANTS:
+        if src.count(old) != 1:
+            print(f"BROKEN mutant {name!r}: source text found {src.count(old)} times")
+            survivors += 1
+            continue
+        with tempfile.TemporaryDirectory() as t:
+            mutant = os.path.join(t, "harvest_moon.py")
+            with open(mutant, "w", encoding="utf-8") as fh:
+                fh.write(src.replace(old, new))
+            r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", HERE],
+                               cwd=os.path.dirname(HERE), capture_output=True, text=True,
+                               env={**os.environ, "HARVEST_MOON_TOOL": mutant}, timeout=300)
+        killed = r.returncode != 0
+        survivors += not killed
+        print(f"{'killed  ' if killed else 'SURVIVED'} {name}")
+    print(f"mutation check: {len(MUTANTS) - survivors}/{len(MUTANTS)} guards are tested")
+    return 1 if survivors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

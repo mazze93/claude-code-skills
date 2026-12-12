@@ -1,0 +1,29 @@
+name: harvest-moon tests and mutation check
+on:
+  pull_request:
+    paths:
+      - 'incubator/harvest-moon/**'
+      - '.github/workflows/harvest-moon-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harvest-moon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'   # tarfile's data filter needs 3.12+
+      - name: Self-test
+        working-directory: incubator/harvest-moon
+        run: python3 -I harvest_moon.py self-test
+      - name: Unit tests
+        working-directory: incubator/harvest-moon
+        run: python3 -m unittest discover -s tests -v
+      # Each guard disabled on its own must turn the suite red.
+      - name: Mutation check
+        working-directory: incubator/harvest-moon
+        run: python3 -I tests/mutation_check.py

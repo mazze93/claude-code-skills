@@ -1,0 +1,5 @@
+harvests/*/specimen/
+harvests/*/INVENTORY.json
+**/specimen/
+**/INVENTORY.json
+harvests/sweep-*/*/
