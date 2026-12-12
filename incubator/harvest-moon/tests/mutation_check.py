@@ -43,6 +43,7 @@ MUTANTS = [
     ("R-SUBPROCESS rule", '("R-SUBPROCESS", "exec", "high",', '("R-SUBPROCESS-OFF", "exec", "high",'),
     ("R-BIND-ALL rule", '("R-BIND-ALL", "network", "high",', '("R-BIND-ALL-OFF", "network", "high",'),
     ("R-LISTEN socket-shaped arg", r"\.bind\s*\(\s*[(\d{]", r"\.bind\s*\("),
+    ("code-rule comment downgrade", "if rid in CODE_RULES and not is_md and COMMENT.match(line):", "if False:"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
