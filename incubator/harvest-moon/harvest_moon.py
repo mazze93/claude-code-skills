@@ -309,7 +309,54 @@ def _neutralise(root):
     return files, links, refused
 
 
+# -- private-first destinations --------------------------------------------------
+# Records about third-party code (leads above all) are security research. They go
+# to a private repo first; a public repo only after disclosure is settled (house
+# style rule 15). This guard exists because harvest records were once committed to
+# the public claude-code-skills by hand, against that rule (2026-12-12).
+
+_GITHUB_REMOTE = re.compile(r"github\.com[:/]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$")
+
+
+def _cmd(argv, timeout=30):
+    return subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+
+
+def _git_top(path):
+    p = os.path.realpath(path)
+    while True:
+        if os.path.exists(os.path.join(p, ".git")):
+            return p
+        up = os.path.dirname(p)
+        if up == p:
+            return None
+        p = up
+
+
+def private_destination(out, run=None):
+    """Return where `out` lives, or refuse: outside git is fine; inside git only a
+    repo GitHub reports as PRIVATE. Unknown visibility is refused."""
+    run = run or _cmd
+    probe = out
+    while probe and not os.path.exists(probe):
+        probe = os.path.dirname(os.path.abspath(probe))
+    top = _git_top(probe or ".")
+    if top is None:
+        return "outside git"
+    r = run(["git", "-C", top, "remote", "get-url", "origin"])
+    m = _GITHUB_REMOTE.search(r.stdout.strip()) if r.returncode == 0 else None
+    if not m:
+        raise SystemExit(f"refusing {out}: {top} has no GitHub origin, so it can't be confirmed private")
+    v = run(["gh", "repo", "view", m.group(1), "--json", "visibility", "-q", ".visibility"])
+    vis = v.stdout.strip() if v.returncode == 0 else ""
+    if vis != "PRIVATE":
+        raise SystemExit(f"refusing {out}: {m.group(1)} is {vis or 'of unknown visibility'}; "
+                         "third-party research goes to a private repo first")
+    return f"private repo {m.group(1)}"
+
+
 def quarantine(source, out, ref=None):
+    private_destination(out)
     if os.path.exists(out) and os.listdir(out):
         raise SystemExit(f"quarantine: {out} exists and is not empty; refusing to overwrite a specimen")
     os.makedirs(out, exist_ok=True)
@@ -429,6 +476,7 @@ def _units_for(rel, text):
 
 
 def inventory(out, fail_on=None):
+    private_destination(out)
     with open(os.path.join(out, "MANIFEST.json"), encoding="utf-8") as fh:
         manifest = json.load(fh)
     spec = os.path.join(out, "specimen")
@@ -575,6 +623,7 @@ def _our_corpus(paths):
 
 
 def harvest(out, ours, controls=10, top=25):
+    private_destination(out)
     with open(os.path.join(out, "INVENTORY.json"), encoding="utf-8") as fh:
         inv = json.load(fh)
     spec = os.path.join(out, "specimen")
@@ -679,6 +728,7 @@ LEADS_HEADER = """\
 
 
 def leads(out):
+    private_destination(out)
     """Group high-severity exec/network/supply findings, plus every listener, from
     code files (not Markdown, not tests) into leads. leads.json is deterministic;
     LEADS.md is written once, like HARVEST.md."""
@@ -747,6 +797,7 @@ VERDICT_ORDER = ["critical: hidden text or pipe-to-shell", "same pattern: unpinn
 
 
 def sweep(root, out, lock=None):
+    private_destination(out)
     """Quarantine and inventory every skill directory directly under <root>."""
     if os.path.exists(out) and os.listdir(out):
         raise SystemExit(f"sweep: {out} exists and is not empty; refusing to overwrite")

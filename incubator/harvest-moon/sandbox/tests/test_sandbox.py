@@ -286,3 +286,21 @@ class Records(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrivateFirst(unittest.TestCase):
+    def test_run_and_check_refuse_public_evidence_before_docker(self):
+        import subprocess as sp
+        t = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, t, True)
+        os.makedirs(os.path.join(t, ".git"))
+
+        def public(argv, timeout=30):
+            out = "https://github.com/o/pub.git\n" if argv[:2] == ["git", "-C"] else "PUBLIC\n"
+            return sp.CompletedProcess(argv, 0, out, "")
+        with mock.patch.object(sb, "_cmd", side_effect=public), \
+             mock.patch.object(sb, "image_id", side_effect=AssertionError("docker touched first")):
+            with self.assertRaises(sb.Refused):
+                sb.run(t, __file__, os.path.join(t, "ev"), [])
+            with self.assertRaises(sb.Refused):
+                sb.check(os.path.join(t, "chk"))
