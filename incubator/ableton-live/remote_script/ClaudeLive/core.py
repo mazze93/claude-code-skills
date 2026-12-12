@@ -4,7 +4,7 @@ This module never imports Live, so it runs (and is tested) outside Ableton.
 `claude_live.py` supplies the song and the MIDI-note constructor at runtime.
 Python 3.11-compatible: Live 12 embeds 3.11.
 
-Design (see incubator/ableton-live-workspace/HARVEST-LEDGER.md):
+Design (harvest ledger kept private: claude-plugins-private research/ableton-live-workspace/):
   - No threads. `poll()` is called on Live's main thread (from update_display),
     so every Live API call happens on the only thread allowed to make it.
   - Loopback only. The address is hard-coded; there is no override.

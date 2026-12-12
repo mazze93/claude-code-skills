@@ -59,4 +59,4 @@ Live's preferences: picking the slot is a step you take in Live.
 
 Built with harvest-moon from four third-party integrations, each quarantined and read at
 a pinned commit. Nothing was copied; the design was re-authored from what held up. See
-`incubator/ableton-live-workspace/HARVEST-LEDGER.md`.
+the harvest ledger, kept private (security research on third-party code goes private first).
