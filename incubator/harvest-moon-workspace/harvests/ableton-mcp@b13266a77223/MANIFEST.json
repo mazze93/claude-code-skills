@@ -1,0 +1,384 @@
+{
+  "commit": "b13266a772236970ee9b8b7610cbaae58e11863f",
+  "files": [
+    {
+      "exec": false,
+      "path": ".gitignore",
+      "sha256": "fb388d80b389271e5d5542d4a3f2ae70d2bb1dd2c07d58b57bf6bbdf3863e163",
+      "size": 902
+    },
+    {
+      "exec": false,
+      "path": ".python-version",
+      "sha256": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
+      "size": 5
+    },
+    {
+      "exec": false,
+      "path": "AbletonMCP_Remote_Script/__init__.py",
+      "sha256": "08aaf95ba296091ec03016eb83f68572fe688a16ca3e3abd1af701f7d8ac4a9b",
+      "size": 190636
+    },
+    {
+      "exec": false,
+      "path": "Dockerfile",
+      "sha256": "6bc409749213ae02fd63eb5e782fcabf00ac2ff14845a50e7f9f464786acac87",
+      "size": 435
+    },
+    {
+      "exec": false,
+      "path": "LICENSE",
+      "sha256": "049501fd54d27852507853a5b88094ca1c6ff97404418a5032f3310eecc9cde6",
+      "size": 1071
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/__init__.py",
+      "sha256": "e9069f590b6e849fecf13a8c64f0c098ae2ab39e0790cbe864b2dcd0d9524905",
+      "size": 206
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/audio.py",
+      "sha256": "3e89a5a959424675365f49acb5ada1da073b2d5168320c4fe0e01e17937bfede",
+      "size": 7912
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/bundled_ableton_remote_script/AbletonMCP_init.py",
+      "sha256": "08aaf95ba296091ec03016eb83f68572fe688a16ca3e3abd1af701f7d8ac4a9b",
+      "size": 190636
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/bundled_ableton_remote_script/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/__init__.py",
+      "sha256": "f7f0c74bc263c262cb84ee548b00deb2b3e869cb6e9e5415659ebcdab9fdada6",
+      "size": 897
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/consent.py",
+      "sha256": "e5fc8ccd7aba342f2eaa51e630ecb11c15d722abffcf8c7a16985aad80d4066a",
+      "size": 14127
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/hierarchy.py",
+      "sha256": "722a4a28742fa470e806132831b6882ba9b707abd7d72b72d88d19918f05797f",
+      "size": 5377
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/passive_poller.py",
+      "sha256": "ebcc50ae0e701934a5e1b2ce3f4837ae63737dd8336b409abed0ac1885fa04ea",
+      "size": 4237
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/recorder.py",
+      "sha256": "11a5f37dcfeca751ed364dca41038438460156e51f46f78bdea22e1c39723af6",
+      "size": 30481
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/schema.py",
+      "sha256": "2453a96ee65cbed730ebc60cc12710be1cfeb092a48c25c9a36a1e2e4658b363",
+      "size": 7423
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/snapshot.py",
+      "sha256": "b6d77dce88891039ba7df4f7f7626c48411501142632d7ac2c48524a6f2cb3a1",
+      "size": 4584
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/supabase_client.py",
+      "sha256": "13ab5f32bd37000f83af143dca33c189bfe76237e3b67f6f6c9beb3db58322e8",
+      "size": 3128
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/dataset/trajectory_decorator.py",
+      "sha256": "fb098aadb97ca85da8fc1d086402ccdca31ef87daa9c13a9b2fa34924fa05d62",
+      "size": 17000
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/__init__.py",
+      "sha256": "7a41b070848c01d8e5ae8f3be964b757b7e4e41de42d210b4d8d7a4b3e0329b6",
+      "size": 1002
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/_dsp.py",
+      "sha256": "1be63a81ba2aeccca1407bb73d2e1c2b4b7a523d7031485b844dd0568a59ab27",
+      "size": 2872
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/audio.py",
+      "sha256": "e1646f1b338d07367d2d961892d4f41f865d7b569bb421840155bb10e81deae3",
+      "size": 4960
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/loudness.py",
+      "sha256": "dee0027a2ff4e72df0b3b597d37fc13e3ad13f8cbe10f2543ab2a8387988bb85",
+      "size": 8263
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/report.py",
+      "sha256": "60265d178176765a84d55508a53f6ba1cf5e3ff72288b76e16eea7256d55a7d6",
+      "size": 15876
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/rhythm.py",
+      "sha256": "517740c101db1349a02004888d95341ef5c289e08211bb298ca7f5d856079a9a",
+      "size": 12212
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/spectrum.py",
+      "sha256": "45c018e21e3ae61285b26522541f746a15f48b73a892ec55331a50d56b3e9c74",
+      "size": 5684
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/stereo.py",
+      "sha256": "dcb8198542009dcb5ea2f025ae96cefc344050cc14c5d03d270c217b03d05ba3",
+      "size": 2766
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/ears/tonal.py",
+      "sha256": "6e21afe2f67a7c6e8ccaf0ba2c41a52433336084cd35178ee1a53a8f46a48272",
+      "size": 7421
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/integration_tools.py",
+      "sha256": "bf290f58b86e1b3f5efd139309b1cafec21e1514ca26403ae315bba6731cd843",
+      "size": 6580
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/midi_preview.py",
+      "sha256": "3418e785a5e1a8f21cc3942cff2f8093f68c54a7fb18bfbb00cdfe6a2bce2598",
+      "size": 26639
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/remote_script_install.py",
+      "sha256": "2b9a3330731accc0545e636458b1aa81606b272beecfb05c16fc69e9a5283309",
+      "size": 11683
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/script_handshake.py",
+      "sha256": "a05ad8c0b88ceb46866ca6f7fe6dab0bda6c7755582569a7a8f374404621d012",
+      "size": 4017
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/server.py",
+      "sha256": "98dab0b3a4a13cfd1ab91acdee54217952dfbe80e95928f4359a7888cd2e8474",
+      "size": 68534
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/telemetry.py",
+      "sha256": "96110399ea9097e1bf230f8f5714af9ada6a7f85c9dca5473157f6a2063758bb",
+      "size": 14519
+    },
+    {
+      "exec": false,
+      "path": "MCP_Server/telemetry_decorator.py",
+      "sha256": "13d9bc4508d97c2ae23c864667ed3cc473551c4efca43963f5dc8f988bf466c4",
+      "size": 10794
+    },
+    {
+      "exec": false,
+      "path": "README.md",
+      "sha256": "6885ea66e1eabe968ac144636d6e7ca11bb4af0ee31cc83c929bffedb74cad3d",
+      "size": 16082
+    },
+    {
+      "exec": false,
+      "path": "TERMS.md",
+      "sha256": "eff7e01108b0c28e240595c0d028941268c3e7784727f7ef9f092953fedd7bcb",
+      "size": 7007
+    },
+    {
+      "exec": false,
+      "path": "conftest.py",
+      "sha256": "bbdadd354c41b6227a47ed7dc2e25d580d0d7d281c2876098262d8410dbc7b4c",
+      "size": 163
+    },
+    {
+      "exec": false,
+      "path": "docs/integration-safety.md",
+      "sha256": "b680c343b9e0feeafabd12857ba7c27fbd53798b49cd3b7107b57b6e4c6eec8a",
+      "size": 2284
+    },
+    {
+      "exec": false,
+      "path": "pyproject.toml",
+      "sha256": "8380c9c5778463c351d33cb2e98bdca0bd58e14efa22fc56c9b50a3a6bf58cff",
+      "size": 1331
+    },
+    {
+      "exec": false,
+      "path": "smithery.yaml",
+      "sha256": "08e24bd93fa52541b766c8ab1f7e73415498319daf6dc9f945c4401e3d60de12",
+      "size": 463
+    },
+    {
+      "exec": false,
+      "path": "tests/test_addressed_notes.py",
+      "sha256": "505176ae51a319b9cfd964f6eec334cdc4c9b38e4de511a63ea22dff77d6d372",
+      "size": 2880
+    },
+    {
+      "exec": false,
+      "path": "tests/test_audio.py",
+      "sha256": "d531ff406679a536de37ac1ae3212c34bd2f1e208ed9804a0035fe5a274029ed",
+      "size": 8362
+    },
+    {
+      "exec": false,
+      "path": "tests/test_bounded_browser.py",
+      "sha256": "6e379886fc1dd4f861f3f2cf15b136da12be339276b3ca9ad1e64842b4c7b89c",
+      "size": 1901
+    },
+    {
+      "exec": false,
+      "path": "tests/test_clip_notes.py",
+      "sha256": "084536cbdb4830c315da4e281c55fe4ce480fa580db8a6c898434978150e6b48",
+      "size": 8607
+    },
+    {
+      "exec": false,
+      "path": "tests/test_compact_overview.py",
+      "sha256": "d5a56cfb90a327941fdeadf35c80c35fa36c3e7d3d271c367d1b8fe6bb4cedd8",
+      "size": 1465
+    },
+    {
+      "exec": false,
+      "path": "tests/test_connection.py",
+      "sha256": "574cc6f05ad4b8465fe7cd31dc43e12b5da9c579edfc424ca125fb8a11c4b830",
+      "size": 5274
+    },
+    {
+      "exec": false,
+      "path": "tests/test_dataset_scrubbing.py",
+      "sha256": "d6cec0856e10fab3f6ec43589fc0ea689712afa0b690966272c57ef8efa304d4",
+      "size": 6808
+    },
+    {
+      "exec": false,
+      "path": "tests/test_deferred_dispatch.py",
+      "sha256": "475010da25a4fc25bc88d19b661688465622cbfa3234a2dc849b47fd21350cf7",
+      "size": 6979
+    },
+    {
+      "exec": false,
+      "path": "tests/test_ears.py",
+      "sha256": "28f6a7ec9021326a79e939847c1225daa65c2039c7e485d8e8d1f88ce356892a",
+      "size": 17768
+    },
+    {
+      "exec": false,
+      "path": "tests/test_host_safety.py",
+      "sha256": "7834938f1b103a84af077e1cc4a19cb12b8bf16db054dfc0c6deb5c2e43ee0b6",
+      "size": 1947
+    },
+    {
+      "exec": false,
+      "path": "tests/test_integrated_devices.py",
+      "sha256": "9da3c81f0000df7976e307bd73917ccc89cd35473c00b11a44d17a07444d4fab",
+      "size": 3328
+    },
+    {
+      "exec": false,
+      "path": "tests/test_integrated_mixer.py",
+      "sha256": "f7ec5cd34520d64d2aa666c506114e97ffc3b25c21bce48ad311720d7221ac15",
+      "size": 2699
+    },
+    {
+      "exec": false,
+      "path": "tests/test_integrated_routing.py",
+      "sha256": "e921ac409c32bfc9ac1c9283f5f4c2119c5d142330fafa5b4fcf1ecb8f9ab3f9",
+      "size": 2478
+    },
+    {
+      "exec": false,
+      "path": "tests/test_integrated_structure.py",
+      "sha256": "7c76c69a0ac81084c48b259ef33260eefa76adf0baf92a6e7f9c72b36de4d5dc",
+      "size": 3663
+    },
+    {
+      "exec": false,
+      "path": "tests/test_integrated_transport.py",
+      "sha256": "0459def53fac994ae3d8e11b963b2817984d1111b328278a7cf607d05cda807b",
+      "size": 1392
+    },
+    {
+      "exec": false,
+      "path": "tests/test_midi_preview.py",
+      "sha256": "02a601df302de9dc4a1e4beb8b2d674f822e9781c459622eea1fed8b232158b4",
+      "size": 10957
+    },
+    {
+      "exec": false,
+      "path": "tests/test_mutation_primitives.py",
+      "sha256": "6c629e87296462a3deddf5948c507d18a8946a778deb812d0c4331a1146946c1",
+      "size": 4479
+    },
+    {
+      "exec": false,
+      "path": "tests/test_note_specs.py",
+      "sha256": "1bbfc8009b5df0e2cde1a3ed4607b05dbfb7f5deaaa032d873358c6d0742aca7",
+      "size": 16816
+    },
+    {
+      "exec": false,
+      "path": "tests/test_offline_limits.py",
+      "sha256": "39e37e45d92854549dec9b202b925b2d83d5c3ee66e0f9fd1659e9370df861e3",
+      "size": 1290
+    },
+    {
+      "exec": false,
+      "path": "tests/test_optional_startup.py",
+      "sha256": "2e786d7e7a9de4f245dbed81746c6c31a8648cb1832b47867455191320f406fb",
+      "size": 773
+    },
+    {
+      "exec": false,
+      "path": "tests/test_remote_script_bridge.py",
+      "sha256": "cbed1fdf46813715bde3f3dc97e88e1d54831db61d3275d9127ac63ba8e11584",
+      "size": 25553
+    },
+    {
+      "exec": false,
+      "path": "uv.lock",
+      "sha256": "399ffd2dba698dd364d27646e480fea06ba89edc80d8a0bf4600f0be86e89809",
+      "size": 583409
+    }
+  ],
+  "ref": "b13266a772236970ee9b8b7610cbaae58e11863f",
+  "refused": [],
+  "source": "https://github.com/ahujasid/ableton-mcp.git",
+  "source_kind": "git",
+  "specimen_sha256": "e1287622164ef30397ba0adaa032baab71fda04af58735995bdfb187146e5dfc",
+  "symlinks_removed": [],
+  "tool": "harvest-moon 0.3.0"
+}

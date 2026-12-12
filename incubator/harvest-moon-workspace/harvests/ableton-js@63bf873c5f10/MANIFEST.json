@@ -1,0 +1,756 @@
+{
+  "commit": "63bf873c5f1063a67011c6665d892833fcd54701",
+  "files": [
+    {
+      "exec": false,
+      "path": ".github/FUNDING.yml",
+      "sha256": "3f86dda00c541fcd5567f4b0a64327ee857372dc79de8262a6a70ef0cae0b7af",
+      "size": 67
+    },
+    {
+      "exec": false,
+      "path": ".gitignore",
+      "sha256": "b90d1af2811a43bb72b3907428d8c07cf229ec5a82c4d5275461886414928f93",
+      "size": 1585
+    },
+    {
+      "exec": false,
+      "path": ".prettierrc",
+      "sha256": "66a9a720e1112240d3ca15aed4bb625503d22c1bdef43bd6eb3f3b2f1d8df542",
+      "size": 54
+    },
+    {
+      "exec": false,
+      "path": "CHANGELOG.md",
+      "sha256": "e36997595a473b99bcaeb8d63a568fc896fc5de470c4973a0a6327e813bbb941",
+      "size": 62172
+    },
+    {
+      "exec": false,
+      "path": "LICENSE",
+      "sha256": "c9717a81092c2d8efbead2e1d06ac5d6af8bf046da647bf4a74e2f40fc72ae18",
+      "size": 1068
+    },
+    {
+      "exec": false,
+      "path": "README.md",
+      "sha256": "c7bac2af5f494e02fbdf9fe877c13f70ecc16c39acdf08550c301b0cc9a23f1a",
+      "size": 9489
+    },
+    {
+      "exec": false,
+      "path": "biome.json",
+      "sha256": "c41f4771173486d57abd6997acb350202f2bb66041017cc48534249b89b21f44",
+      "size": 639
+    },
+    {
+      "exec": false,
+      "path": "hooks/prepublish.js",
+      "sha256": "19a5ce58baa0cc9b5a975ada9a9e2d1cc4056ea55fc309ea7d0eb3a155e1f347",
+      "size": 613
+    },
+    {
+      "exec": false,
+      "path": "midi-script/.gitignore",
+      "sha256": "c49c35821bf64f24f620b37ae8ffa3880982477612fa2ff5605cbc4e20ac21c3",
+      "size": 1827
+    },
+    {
+      "exec": true,
+      "path": "midi-script/AbletonJS.py",
+      "sha256": "6ee6b03245a30a59cb67f32674015dbee567d951bc1f8428cc81ede97db00593",
+      "size": 7762
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Config.py",
+      "sha256": "eefea8c58af3f02f35caef857b367602e366ef7ea40e4c563835b1310fc3e9e1",
+      "size": 261
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Logging.py",
+      "sha256": "36f3df03666af49f3a78ecaf3761f219747a69631f3d174c5d7942b1df318008",
+      "size": 143
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/Application.py",
+      "sha256": "5a7479f34474d7fee2aa36e1f01125368aea70daf38819f6078fdeda25f7a1d6",
+      "size": 1940
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/ApplicationView.py",
+      "sha256": "177a3078e981d18c6e38f9dbea3e213edaa70ff4c88e5f9016cb071cd70511da",
+      "size": 785
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Browser.py",
+      "sha256": "015153dc6f88c19468c0671a2b90b800eba28dca24d5c4959823c9217181b3dd",
+      "size": 2880
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/BrowserItem.py",
+      "sha256": "ce5030f6c98fd887199371d7151cc0e0a96702271b75a0e8c04e03e5e5e691a3",
+      "size": 901
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Chain.py",
+      "sha256": "c5fe8d6a05c4133ba815167492465a3c1f25a76897310f062f912faaec9057f1",
+      "size": 1940
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/ChainMixerDevice.py",
+      "sha256": "bf454666a054d0e7e4df0d47545666e60c8cf1198701f4a393ab11f65ef607ea",
+      "size": 1250
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Clip.py",
+      "sha256": "053e9108cb100e419e290c2ab05d43f984613a35da866b27d78267672c6c9b5f",
+      "size": 4989
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/ClipSlot.py",
+      "sha256": "940b7635602a844c00a36bebbc41feeaa6ad81fa8996ef1c6eed39cd56790a6a",
+      "size": 896
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/CuePoint.py",
+      "sha256": "cad657d7b74e1897af960e634bcce51f0fe205920aa25d10d0a352d47ce01207",
+      "size": 403
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Device.py",
+      "sha256": "a8fd7f861e0961e02e6aa3d45bc15aa0c01de4440c117a7ae6604bf955ac76e9",
+      "size": 1322
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/DeviceParameter.py",
+      "sha256": "0e398bc708b66ac089f548d8fc5962ec619c56b69de3c7714b0b0a7269dad66f",
+      "size": 778
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/DeviceView.py",
+      "sha256": "efe7b198d0407bfdfacd80c79dd55625371d6950b7e1d9f08e396fdc2a0b1216",
+      "size": 137
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/DrumChain.py",
+      "sha256": "0ba17ee5adbb2d5c84e11cc660385c364dfdcdbe20f07a08ffefef6685c52ff3",
+      "size": 274
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/DrumPad.py",
+      "sha256": "b72fb40010452eda2dad37d27a860701eb20e5f74884804087ebf8b4ddc4f518",
+      "size": 821
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Envelope.py",
+      "sha256": "83a12b44d7052e9b6725e25ac037b9d6e5f4c3ed1cc1014b44210ba176456767",
+      "size": 2224
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Groove.py",
+      "sha256": "56dd215a57a299b231615e2e111b61843bb8db0e1ac88ba57efb1112f6241aa6",
+      "size": 523
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/GroovePool.py",
+      "sha256": "e018efcddd675e22ef8fccc9d9739d3d36563d73efb3703c906c061ced0a02bb",
+      "size": 363
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/Interface.py",
+      "sha256": "98615c887032e43b58b66d1276c949b0b579587c3de4f2a563cb13852beb4e72",
+      "size": 8176
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Internal.py",
+      "sha256": "d05f0a9aee67172f29aedd92c5d489f94eae83f4e0fb7b55219f36dc3bdbc7b4",
+      "size": 483
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/LooperDevice.py",
+      "sha256": "fe530a629613e4c1a5b1822fb6ccf90a18650f6fcebd334cc1ff19278034b0fb",
+      "size": 448
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Midi.py",
+      "sha256": "a59b52001a596562a3f4304321e55aefb1ab935396e2361c3bdeaa3ce57f93ea",
+      "size": 2511
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/MixerDevice.py",
+      "sha256": "9639cee686fbdf4118963f1bd1c83363b4f1c9279c801de095c8ae148f3187c1",
+      "size": 1928
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/PluginDevice.py",
+      "sha256": "a9d0d9c087ecee975a06027b70386aa100c7318c01e17dae9b5d3b7760119ce1",
+      "size": 343
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/RackDevice.py",
+      "sha256": "d34113da057fa53f47add3c9160ceea168392b0153a52bfcb89164b859fda93c",
+      "size": 1242
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/RackDeviceView.py",
+      "sha256": "5f7c53104675ba86384ded221f007a13f23a5bc57cb88049c5008088946893b4",
+      "size": 1066
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/Scene.py",
+      "sha256": "56e152b942d7a8d7ad168e05f411b728e69208c389438bad20afd2d48c72dcde",
+      "size": 500
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/Session.py",
+      "sha256": "a7c620b4d65896008e8820b5d97550717cfdadf3c461e6a58f552df6b8e6389e",
+      "size": 1374
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/Song.py",
+      "sha256": "88c38e17ac7dbc723d8589a3731534566d798acc61139c30bb06d6a8debcf951",
+      "size": 3022
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/SongView.py",
+      "sha256": "15efca3e8c4b86841686dd3593239ff6a1bac114e2d4c7b546802a15e4b749d5",
+      "size": 1418
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/TakeLane.py",
+      "sha256": "3f3fe13fad75457a7153730ec5900bfa5e539ed089dcb391f977ca192c04f64f",
+      "size": 813
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/Track.py",
+      "sha256": "34415ff76edbac990b8c2b840d69c7cfc632df748d7dd3ade84f0fe57b11e680",
+      "size": 6894
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Namespaces/TrackView.py",
+      "sha256": "da9b04f521f15496c4956849955ab3c0a353e36dc24660612bbfa0dc2350b305",
+      "size": 494
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/TuningSystem.py",
+      "sha256": "ab70370af2f008feba24395ac29a655e4900b829d07069e1a8e1c9b89d98c2f1",
+      "size": 2002
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Namespaces/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "exec": true,
+      "path": "midi-script/Socket.py",
+      "sha256": "6e172b4999e712b3c9bab9ef6945aa3cbba13296538c26e28b8aad0f8aa99e5f",
+      "size": 17524
+    },
+    {
+      "exec": false,
+      "path": "midi-script/StaticServer.py",
+      "sha256": "9f3d0c6dacdfac28d91c5e99b2316500a56e3b50f6c10094622b78fe1aa249b3",
+      "size": 3946
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Unsupported.py",
+      "sha256": "6d30e2aaf13f155f9ed13d8e8b77a9d7d1ccc4833affabd5877551f30fc062c7",
+      "size": 441
+    },
+    {
+      "exec": false,
+      "path": "midi-script/Utils.py",
+      "sha256": "65bd75748b71d7451bf32a5bb69eb80303437beeaf9c5f08fa47d6bbb2643b4c",
+      "size": 475
+    },
+    {
+      "exec": false,
+      "path": "midi-script/WebSocket.py",
+      "sha256": "c657e675b3a882f600787e8e4a73449d596787a632737aee4eea581e7ad68c01",
+      "size": 4846
+    },
+    {
+      "exec": true,
+      "path": "midi-script/__init__.py",
+      "sha256": "a0eab4f110b62f10a0d23f8e1854b811c1f95601d26377e5f70e967fa4dc2ed0",
+      "size": 365
+    },
+    {
+      "exec": false,
+      "path": "midi-script/ruff.toml",
+      "sha256": "440b9a0ffb3bc0d72e8206fbe39ff0907ae9c40658f57e44c794e82eb7bd29b7",
+      "size": 120
+    },
+    {
+      "exec": true,
+      "path": "midi-script/setup.cfg",
+      "sha256": "c39c51ad5d920556b3546eae4a353ffae5f8d54332a8eb1b467fc4e84998c37c",
+      "size": 46
+    },
+    {
+      "exec": false,
+      "path": "midi-script/static/ableton.js",
+      "sha256": "ee5944a63ba0afc867cdecdf4d2b2a96e69e497f1bcfef73d3ebfa42b5f3109f",
+      "size": 106986
+    },
+    {
+      "exec": false,
+      "path": "midi-script/static/ableton.js.map",
+      "sha256": "17dca80e54778cb70c94c72ffb9f78d8e9ed7d5037be56abbc825a0a7a5487cf",
+      "size": 368917
+    },
+    {
+      "exec": false,
+      "path": "midi-script/static/index.html",
+      "sha256": "5ae1dbce79b18e14a259c2c1fb3551a11d7d3a7ae76f94174850eaada92f52e7",
+      "size": 1271
+    },
+    {
+      "exec": false,
+      "path": "midi-script/version.py",
+      "sha256": "1aa9ea3bc360196e9f0fee378fac6ee9834f4559ed83e312e7ab6ea869500e5b",
+      "size": 24
+    },
+    {
+      "exec": false,
+      "path": "package.json",
+      "sha256": "6c856907fbfbc84d49ca436f87050cd2cfcf22f8844c6017c3796fdc64725d2f",
+      "size": 2738
+    },
+    {
+      "exec": false,
+      "path": "scripts/test-message-throughput.ts",
+      "sha256": "cd0b9b13dd83dca04273eea27fd3e54bbc41c1cda54103436f3036e73bf42bb2",
+      "size": 3142
+    },
+    {
+      "exec": false,
+      "path": "src/index.connection.spec.ts",
+      "sha256": "54fdbc452ded68733a7c1798473fe4c56b0795746b3580e9e58c97bc6581e1e8",
+      "size": 4564
+    },
+    {
+      "exec": false,
+      "path": "src/index.spec.ts",
+      "sha256": "824a8b2026ece1eb2c911892a6b404517b139fe8ad8ec34b76808db45cf3648e",
+      "size": 10876
+    },
+    {
+      "exec": false,
+      "path": "src/index.ts",
+      "sha256": "fa3d91b309bcac818c7f69121fb5e12ef3542f854f8c6dada30b0e82289aeebc",
+      "size": 27861
+    },
+    {
+      "exec": false,
+      "path": "src/ns/application-view.spec.ts",
+      "sha256": "b65f5a6f1f601a6fb02d2dd156ce8c28398b8d740d41ac0d5b066b160e59b073",
+      "size": 543
+    },
+    {
+      "exec": false,
+      "path": "src/ns/application-view.ts",
+      "sha256": "b61286368e6f57bcd6b85f50d62f24e23d292afc8c44e5176fb767a6dd23f471",
+      "size": 2539
+    },
+    {
+      "exec": false,
+      "path": "src/ns/application.spec.ts",
+      "sha256": "9941ac6f965f18ecb357a72cece542e0dbb714cf14b208960e36fc9f17bc378b",
+      "size": 820
+    },
+    {
+      "exec": false,
+      "path": "src/ns/application.ts",
+      "sha256": "ca63fe411977fd522fdd5d4783b5a78c84a1091d57b11a467bad811f08f47e72",
+      "size": 3608
+    },
+    {
+      "exec": false,
+      "path": "src/ns/browser-item.spec.ts",
+      "sha256": "e70078ef16ed4abf942ab2a7d4aa2aa075119b4ce8677938868b043e24ac3c2b",
+      "size": 1258
+    },
+    {
+      "exec": false,
+      "path": "src/ns/browser-item.ts",
+      "sha256": "cff78eb9d19a66be92d12a93d0ef85bddbc62ab4394396543ec4eeda024c8911",
+      "size": 1402
+    },
+    {
+      "exec": false,
+      "path": "src/ns/browser.spec.ts",
+      "sha256": "43826a00eacdd87ca53526d5f850b61e79b564b33b39f49f10f200016441669b",
+      "size": 815
+    },
+    {
+      "exec": false,
+      "path": "src/ns/browser.ts",
+      "sha256": "e6d4dcfcdcd376ee682264ad3636704ca6bd19663beee023f32e4bb6fd3cdc91",
+      "size": 4341
+    },
+    {
+      "exec": false,
+      "path": "src/ns/chain-mixer-device.ts",
+      "sha256": "9068468ad47b036a5eeb87675abefaeee27f2f3b7e2ac080837d4149ff0f6a84",
+      "size": 1590
+    },
+    {
+      "exec": false,
+      "path": "src/ns/chain.spec.ts",
+      "sha256": "ec5fcdaaf5ae18f716115ee00771a1c7ebd79b6c1b59650053fe5b001957385e",
+      "size": 1014
+    },
+    {
+      "exec": false,
+      "path": "src/ns/chain.ts",
+      "sha256": "940e36216503312bd1dad160515258564289b779224283566903a3538bf0a948",
+      "size": 2891
+    },
+    {
+      "exec": false,
+      "path": "src/ns/clip-slot.ts",
+      "sha256": "d4cda81cd4b745db234a4c456cf344b046ab72751c7a5a4d3c77d9d3bda8fc90",
+      "size": 3074
+    },
+    {
+      "exec": false,
+      "path": "src/ns/clip.ts",
+      "sha256": "6b0272a07662484cefeef23de506a51e636fda7894784366b963e6035c60bd66",
+      "size": 12542
+    },
+    {
+      "exec": false,
+      "path": "src/ns/cue-point.ts",
+      "sha256": "c7f056fb3fce4e005767c6e3bfc360197a7aa5eff9f50ec8e6e8d51625844ff9",
+      "size": 912
+    },
+    {
+      "exec": false,
+      "path": "src/ns/device-parameter.ts",
+      "sha256": "b193c267504931ecfd27b3506c5d63fce6343f0a24d2da50db4b228dc3c4baea",
+      "size": 1183
+    },
+    {
+      "exec": false,
+      "path": "src/ns/device-view.ts",
+      "sha256": "f4215ab6b18d08558f9cafe19c259416244c5042e1469ffd628c6eb1ce2598c9",
+      "size": 599
+    },
+    {
+      "exec": false,
+      "path": "src/ns/device.spec.ts",
+      "sha256": "67c2800fce0f36bfafc2ff0f22ac131ce18b313bb355714d308dae795ef0f46a",
+      "size": 1596
+    },
+    {
+      "exec": false,
+      "path": "src/ns/device.ts",
+      "sha256": "2eb59ebe5b3b468ba267181a4484a28adf876a9ef1ad2d2feba7f6033352af91",
+      "size": 3624
+    },
+    {
+      "exec": false,
+      "path": "src/ns/drum-chain.ts",
+      "sha256": "117a243e5b90f8080badb6430cedf72159d6a2c50ae359c50583de3b75472e6f",
+      "size": 3173
+    },
+    {
+      "exec": false,
+      "path": "src/ns/drum-pad.ts",
+      "sha256": "37ecc63a950232152159ede69080239972e5f395cc5c9ec29362f87d3f9fb612",
+      "size": 1469
+    },
+    {
+      "exec": false,
+      "path": "src/ns/envelope.ts",
+      "sha256": "12cdff05aae8f6a1588f09b4d4611958970db08e6922ff75c621087383300767",
+      "size": 2649
+    },
+    {
+      "exec": false,
+      "path": "src/ns/groove-pool.ts",
+      "sha256": "b29db4707d3df75d39224667e337012b4cafd6dc865a5d5d3b263ed38af8fa72",
+      "size": 750
+    },
+    {
+      "exec": false,
+      "path": "src/ns/groove.ts",
+      "sha256": "e3e3f70af32777aeda666d139956758255025b34c4c1f5c03479b73f973eea41",
+      "size": 1143
+    },
+    {
+      "exec": false,
+      "path": "src/ns/index.ts",
+      "sha256": "6b72d56e415a8bfd5fe9a4543f821359b78cdaea68f984c64390fd3473032fc7",
+      "size": 3545
+    },
+    {
+      "exec": false,
+      "path": "src/ns/internal.ts",
+      "sha256": "0e537537f34ee24503f2ad28561c4c3d466bacfab3fe347074ed228a93a614a3",
+      "size": 775
+    },
+    {
+      "exec": false,
+      "path": "src/ns/looper-device.ts",
+      "sha256": "e18eefb5d692c7b2ea071a2037f66524785d084572778ebe78fae5801fe47595",
+      "size": 4789
+    },
+    {
+      "exec": false,
+      "path": "src/ns/midi.ts",
+      "sha256": "d450afe9befb8bfad86c8bcbc999f09c3f32691a6ed2f569a877c0ac7908d275",
+      "size": 2904
+    },
+    {
+      "exec": false,
+      "path": "src/ns/mixer-device.spec.ts",
+      "sha256": "71eeabccfdf80dc70ec44dbf666c1436c08f12a1aaf7f626c729189f23722797",
+      "size": 1351
+    },
+    {
+      "exec": false,
+      "path": "src/ns/mixer-device.ts",
+      "sha256": "93fc7eb9885e51bd951c35d5ec789552af96d77af903d5a17f43d00dc44d33b3",
+      "size": 2217
+    },
+    {
+      "exec": false,
+      "path": "src/ns/plugin-device.ts",
+      "sha256": "b25e94e701ab897981b98cfbbf43161f7d58e38cda521399806221ac59fe5276",
+      "size": 3117
+    },
+    {
+      "exec": false,
+      "path": "src/ns/rack-device-view.ts",
+      "sha256": "63767987dd491f0e882806a891c2116568f4eacc57772a7b42f1eed3aaf21a6b",
+      "size": 1791
+    },
+    {
+      "exec": false,
+      "path": "src/ns/rack-device.ts",
+      "sha256": "9d21cc075b74f74db2115c0d637b3335cea9c148284eac103ab975787f962aab",
+      "size": 6618
+    },
+    {
+      "exec": false,
+      "path": "src/ns/scene.ts",
+      "sha256": "f7d53bab68617e6fd0d500027c95555885671f3dcee03164f3fa280664ec1f53",
+      "size": 1526
+    },
+    {
+      "exec": false,
+      "path": "src/ns/session.spec.ts",
+      "sha256": "bc0b55742d723642e203b630872ed1e6308bcd33aeffe6484cb12204035d2e18",
+      "size": 705
+    },
+    {
+      "exec": false,
+      "path": "src/ns/session.ts",
+      "sha256": "f0b3c03fbd4428d5855a280e0902c3ab42e59750c2bcff54a66aef7317c5e5a4",
+      "size": 964
+    },
+    {
+      "exec": false,
+      "path": "src/ns/song-view.spec.ts",
+      "sha256": "16816d8345406dc77f3c303a6cac59dcc15afb9a9feb6a183896cca1a50a69bb",
+      "size": 662
+    },
+    {
+      "exec": false,
+      "path": "src/ns/song-view.ts",
+      "sha256": "e6b049c04613127bc417ea5b332f7b1af7202a75772194a097aa9d13fdad148c",
+      "size": 2593
+    },
+    {
+      "exec": false,
+      "path": "src/ns/song.spec.ts",
+      "sha256": "a35c0ab3cb3400286ce545a4eb68e50638e2b8ddc4558778643a17c454040773",
+      "size": 4011
+    },
+    {
+      "exec": false,
+      "path": "src/ns/song.ts",
+      "sha256": "0f718b5d5e6537090c5cbfebfb5ab2d20b56420e05a926b3b1105eede7b48b48",
+      "size": 12614
+    },
+    {
+      "exec": false,
+      "path": "src/ns/take-lane.ts",
+      "sha256": "c09556a9a33ef34b87f2ff01fdf4bff123827f7cb26602446af1b57fb676f45a",
+      "size": 1601
+    },
+    {
+      "exec": false,
+      "path": "src/ns/track-view.spec.ts",
+      "sha256": "02b4256511371fa579629d9edd628dc6f5c6b592c0923ca0e2ccbc2729e5c44c",
+      "size": 1008
+    },
+    {
+      "exec": false,
+      "path": "src/ns/track-view.ts",
+      "sha256": "b7f047a34cd4eaa009027843ab28463ab4e9a0ba270dbb9714dad5ea3e788319",
+      "size": 1340
+    },
+    {
+      "exec": false,
+      "path": "src/ns/track.spec.ts",
+      "sha256": "114ebc78e26f57931ac2cca9b7d7ce15939c9a915de97e2057bfb1d6644d1c88",
+      "size": 8704
+    },
+    {
+      "exec": false,
+      "path": "src/ns/track.ts",
+      "sha256": "00b70d01d7e8597d5067e7c58705bb21ff91572d66f9999a025731ab7c206824",
+      "size": 10219
+    },
+    {
+      "exec": false,
+      "path": "src/ns/tuning-system.ts",
+      "sha256": "1b7bae32a7bd7400ce254657ba7436d640b6d462c3fa703800cff59fb172e0cd",
+      "size": 1480
+    },
+    {
+      "exec": false,
+      "path": "src/util/cache.ts",
+      "sha256": "674b25f1b67097602c2bc64b4d86d758586991cf6279efaf65f66d27eb7fac0f",
+      "size": 378
+    },
+    {
+      "exec": false,
+      "path": "src/util/color.ts",
+      "sha256": "7a06ad52f1e58e0f280dd6b73764fc2b9a22342395d65cb8191f667ca282c24a",
+      "size": 820
+    },
+    {
+      "exec": false,
+      "path": "src/util/event-emitter.ts",
+      "sha256": "6e1d72d1ecd01b3f87f15e2b7bd3a14a5a04088af8027428fda3abb89f8ecf79",
+      "size": 1112
+    },
+    {
+      "exec": false,
+      "path": "src/util/hmac-sha256.spec.ts",
+      "sha256": "3a5eae2070cb58bc3748e74ec00174589f239e314e8274a48a2616dbafeb16df",
+      "size": 535
+    },
+    {
+      "exec": false,
+      "path": "src/util/hmac-sha256.ts",
+      "sha256": "f092990c112da67d14fe6d96dbf1c19c2b488ba7e6080ab91f530443e04b4bcc",
+      "size": 304
+    },
+    {
+      "exec": false,
+      "path": "src/util/logger.ts",
+      "sha256": "77e7786d9695f3aec200d5059d7bf88d524c2e7b5d38ed017a822a87fd228874",
+      "size": 230
+    },
+    {
+      "exec": false,
+      "path": "src/util/note.ts",
+      "sha256": "435be491079357ceeb8939188135ceb02588d8d14f836f144ac18674cc961e13",
+      "size": 767
+    },
+    {
+      "exec": false,
+      "path": "src/util/package-version.ts",
+      "sha256": "ae938ad5237a9962ee279d23e2ece1c7f100d2c3275f5917c1a373df69797ca8",
+      "size": 38
+    },
+    {
+      "exec": false,
+      "path": "src/util/tests/fake-websocket.ts",
+      "sha256": "4d29744f931a5741771ed8ccb405f101be7bfc09ff78dc1b1485fdd0ec364dca",
+      "size": 4032
+    },
+    {
+      "exec": false,
+      "path": "src/util/tests/index.ts",
+      "sha256": "3f73099647a266eb0586b14da2b39bfc65a95439086025322624870c07467bfc",
+      "size": 2240
+    },
+    {
+      "exec": false,
+      "path": "test-fixtures/silence.wav",
+      "sha256": "f971a9aaa8626894132d1d3d7139e0f06b01f3beb894f680f5033eccfbbcd969",
+      "size": 8864
+    },
+    {
+      "exec": false,
+      "path": "tsconfig.build.json",
+      "sha256": "7e57146b34cae4c1dd06deca58cd6d14f66a9e205653685e8be631afd7bfc53c",
+      "size": 66
+    },
+    {
+      "exec": false,
+      "path": "tsconfig.json",
+      "sha256": "378f79365d7e38e52808bb90a40451bf24cf0c8b4248a8927a298e5d05cad951",
+      "size": 354
+    },
+    {
+      "exec": false,
+      "path": "vite.config.ts",
+      "sha256": "8f90917278781a8a262faf3b9ce3fb3b298de2df4aaf048dd85b1ff81b49aaa6",
+      "size": 392
+    },
+    {
+      "exec": false,
+      "path": "vitest.config.ts",
+      "sha256": "839f85eb04ee4e8700abcfb95595cc8663dc03c7b1366b4a600d0275ba8776c7",
+      "size": 143
+    },
+    {
+      "exec": false,
+      "path": "yarn.lock",
+      "sha256": "c167374c35468d8d94a6ec45b731ba517268ba89c0dc09db4decf1742c8f083b",
+      "size": 63052
+    }
+  ],
+  "ref": "63bf873c5f1063a67011c6665d892833fcd54701",
+  "refused": [],
+  "source": "https://github.com/leolabs/ableton-js.git",
+  "source_kind": "git",
+  "specimen_sha256": "61d4a016f2f983529f8460fbbf7f6aa330f56475de130c093719c189c0be4e82",
+  "symlinks_removed": [],
+  "tool": "harvest-moon 0.3.0"
+}

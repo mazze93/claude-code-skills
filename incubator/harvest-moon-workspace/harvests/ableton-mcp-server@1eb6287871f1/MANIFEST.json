@@ -1,0 +1,138 @@
+{
+  "commit": "1eb6287871f1b551932abf3160121d17a4542d92",
+  "files": [
+    {
+      "exec": false,
+      "path": ".claude-plugin/plugin.json",
+      "sha256": "cc7fe7bc5098eadcb2b7fba2907925f1152ceb9b7d6b0b60a2a985722e51fadf",
+      "size": 299
+    },
+    {
+      "exec": false,
+      "path": ".github/workflows/publish.yml",
+      "sha256": "07635a3b4354bcdb46c4f10f56473aba8febb77fbee52081cfb77ee4e065eef9",
+      "size": 436
+    },
+    {
+      "exec": false,
+      "path": ".github/workflows/tests.yml",
+      "sha256": "eb83f597d35a2d0ef789d8e4f502b9d0f346309085af66bc8215505eda256309",
+      "size": 780
+    },
+    {
+      "exec": false,
+      "path": ".gitignore",
+      "sha256": "447972652d4da0bd02046fef5312ead0922b17d0546325cf6a3804d1ba0ddca8",
+      "size": 339
+    },
+    {
+      "exec": false,
+      "path": ".mcp.json",
+      "sha256": "f75ad69850e61b8b29dbac563278ee7c4d323a94d592dcdddb3a7f110f10b552",
+      "size": 161
+    },
+    {
+      "exec": false,
+      "path": "CLAUDE.md",
+      "sha256": "207711c84067e023e9dbc7d213683ecf7b7b21f8230ac48bdc98fd564bb49bdd",
+      "size": 376
+    },
+    {
+      "exec": false,
+      "path": "DEVELOPMENT.md",
+      "sha256": "ee6782365cae2c016256790b84f685339e755a97aecb3dc9b6ba5ec8ca1f84f2",
+      "size": 9480
+    },
+    {
+      "exec": false,
+      "path": "LICENSE",
+      "sha256": "2d005c6d03357e7a2e2aed964daa756178af9805d9a64b1b2bc8094e67edead1",
+      "size": 1068
+    },
+    {
+      "exec": false,
+      "path": "README.md",
+      "sha256": "07c61669b4cd2a1488b8b7b1b767c58149e687d6e899c48a51ee5af010a176b5",
+      "size": 8205
+    },
+    {
+      "exec": false,
+      "path": "ableton/__init__.py",
+      "sha256": "c50eda9f2b59b05f849e3b3da34faeb9f8cd886e4e12a2f1f1b26c837bcf1872",
+      "size": 11889
+    },
+    {
+      "exec": false,
+      "path": "pyproject.toml",
+      "sha256": "52777d0dc90a47321b088c6e573674642336bedf9c24d86723123e9424b6364d",
+      "size": 1491
+    },
+    {
+      "exec": false,
+      "path": "server/__init__.py",
+      "sha256": "0cf4078efec4d4378a05d3b5caaaec9cccc97ec9ec5327557e9e320523c0476e",
+      "size": 34
+    },
+    {
+      "exec": false,
+      "path": "server/api_reference.json",
+      "sha256": "3b54db46bd41c4ad382db2a993b33122efa7d5e8f49b3ae7b8ae188e3cf51567",
+      "size": 25788
+    },
+    {
+      "exec": false,
+      "path": "server/api_reference.md",
+      "sha256": "25e37e974972a5117b5f081cff3c13093bf978b493b70db57acece0a27ba543a",
+      "size": 5584
+    },
+    {
+      "exec": false,
+      "path": "server/py.typed",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "exec": false,
+      "path": "server/server.py",
+      "sha256": "83902d4c3a1b8268ca979e82c26b50d93665ad5f7ce2b3eb7d73590500c54837",
+      "size": 14641
+    },
+    {
+      "exec": false,
+      "path": "skills/ableton-guide/SKILL.md",
+      "sha256": "609a74ee81f13a929639fc19fa1af46df1f3cdd1cfa8cb2eb4f889fe28a9b3e4",
+      "size": 3471
+    },
+    {
+      "exec": false,
+      "path": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "exec": false,
+      "path": "tests/test_api_reference.py",
+      "sha256": "7814f4d4c58e1d189f4250de86f1302ec2caf3cf427105f0401b6d2058bbe02e",
+      "size": 10657
+    },
+    {
+      "exec": false,
+      "path": "tests/test_remote_script.py",
+      "sha256": "b41b09c6488d25d810c25534597d11c52c6d8feac5e2bd891ec95e0f591ee4cd",
+      "size": 9774
+    },
+    {
+      "exec": false,
+      "path": "uv.lock",
+      "sha256": "a04a6a0f5e670b3ff161cc1a524548f16c3bfc23582d1262b1c0c0639bb63888",
+      "size": 65605
+    }
+  ],
+  "ref": "1eb6287871f1b551932abf3160121d17a4542d92",
+  "refused": [],
+  "source": "https://github.com/opendining/ableton-mcp-server.git",
+  "source_kind": "git",
+  "specimen_sha256": "ce8953aa31a1a6d037e67cd677f335b173a19d156d4a270fbbaf838522262dcc",
+  "symlinks_removed": [],
+  "tool": "harvest-moon 0.3.0"
+}
