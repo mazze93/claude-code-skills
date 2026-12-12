@@ -40,3 +40,19 @@
   Markdown prose a candidate, lists masked SKILL.md units for method, and defaults to 10 controls.
 - **v0.2 unit review left for a blind judge:** I read the v0.1 key, and 16 units overlap.
 - **INVENTORY.json is not committed** (1.6 MB of specimen excerpts; regenerable). Run sha256 prefix: 8c9695af4be8a802.
+
+## 2026-12-11 · First sweep: ~/.agents/skills (78 skills), rules corrected again
+- **Why:** a side agent pointed out that the other ~70 installed skills were unchecked.
+- **Rule fixes from the sweep, each with a test and a mutant (24/24 killed):** Markdown table pipes and
+  case-insensitive "Python"/"Node" columns read as pipe-to-shell; `printf … | python3 -I -c` (program from
+  -c, data on stdin) read as pipe-to-shell; a byte-order mark at file start read as hidden text; a docs
+  URL `enterprise-cloud@latest` read as unpinned; auto-yes on an exact pinned version scored like @latest.
+  Critical findings fell from 8 to 3. Every one left was confirmed by reading the line.
+- **Result:** 3 critical (cloudflare, hf-cli, origin: real `curl … | sh` lines); 2 same pattern
+  (find-skills `npx skills add … -g -y`; web-perf `npx -y chrome-devtools-mcp@latest`).
+- **No removals.** Mazze approved removing modern-web-guidance only. cloudflare and web-perf are our
+  vendored copies, so the fix is to edit them in-repo with a NOTICE update. The rest is Mazze's call.
+- **12 skills have unknown provenance** (in neither the lock nor a link), `synced` among them. That's a
+  finding in itself.
+- The first harvest's INVENTORY was regenerated under the final rules (154 masked, was 175). HARVEST.md
+  is unchanged: its unit list came from the earlier run, and the tool never overwrites a judgement.
