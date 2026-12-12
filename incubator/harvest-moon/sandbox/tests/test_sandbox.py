@@ -164,6 +164,19 @@ class Plan(unittest.TestCase):
         self.refused(specimen="/")
         self.refused(harness=home)
 
+    def test_case_variant_of_home_refused(self):
+        # GHSA-r3h5 variant: a case-insensitive filesystem makes /USERS == /Users.
+        home = os.path.expanduser("~")
+        for p in (home.upper(), os.path.dirname(home).upper(), home.swapcase()):
+            if os.path.isdir(p):
+                self.refused(specimen=p)
+
+    def test_holds_home_by_identity(self):
+        home = os.path.realpath(os.path.expanduser("~"))
+        self.assertTrue(sb._holds_home(home))
+        self.assertTrue(sb._holds_home("/"))
+        self.assertFalse(sb._holds_home(self.d["spec"]))
+
     def test_mount_syntax_injection_refused(self):
         # Real directories, so only the character check can refuse them.
         for bad in (",readonly=false", "=x", '"q', "\n"):
@@ -183,6 +196,10 @@ class Plan(unittest.TestCase):
         inner = os.path.join(self.d["spec"], "ev")
         os.mkdir(inner)
         self.refused(evidence=inner)
+        variant = os.path.join(self.d["spec"].swapcase(), "ev2")   # same dir on a case-insensitive fs
+        if os.path.isdir(self.d["spec"].swapcase()):
+            os.mkdir(variant)
+            self.refused(evidence=variant)
 
     def test_probe_name(self):
         self.refused(probe="../p.py")

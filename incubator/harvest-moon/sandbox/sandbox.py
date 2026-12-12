@@ -103,15 +103,49 @@ class Refused(Exception):
     pass
 
 
+def _ident(path):
+    st = os.stat(path)
+    return st.st_dev, st.st_ino
+
+
+def _within(child, parent):
+    """child is parent or below it, by (device, inode) along child's ancestry."""
+    target = _ident(parent)
+    p = child
+    while True:
+        if _ident(p) == target:
+            return True
+        up = os.path.dirname(p)
+        if up == p:
+            return False
+        p = up
+
+
+def _holds_home(real):
+    """True if `real` is / or the home directory or any ancestor of it,
+    judged by (device, inode) so case or spelling can't disguise it."""
+    target = _ident(real)
+    p = os.path.realpath(os.path.expanduser("~"))
+    while True:
+        if _ident(p) == target:
+            return True
+        parent = os.path.dirname(p)
+        if parent == p:
+            return False
+        p = parent
+
+
 def _real_dir(path, what):
     if UNSAFE_PATH.search(path):
         raise Refused(f"{what}: path has a character --mount would misread: {path!r}")
     real = os.path.realpath(path)
     if not os.path.isdir(real):
         raise Refused(f"{what}: not a directory: {path}")
-    home = os.path.realpath(os.path.expanduser("~"))
-    if real in ("/", home) or home.startswith(real.rstrip("/") + "/"):
-        raise Refused(f"{what}: refuses to mount {real} (it holds the home directory)")
+    # Compare identities, not strings: APFS is case-insensitive, so "/USERS" is
+    # /Users and realpath() keeps the case it was given. Found by harvesting
+    # Dependabot alert GHSA-r3h5-4585-7x3w (Astro, case-variant path read).
+    if _holds_home(real):
+        raise Refused(f"{what}: refuses to mount {real} (it is, or holds, the home directory)")
     if any(os.path.lexists(os.path.join(real, s)) for s in ("docker.sock", ".docker")):
         raise Refused(f"{what}: refuses a directory holding docker state: {real}")
     return real
@@ -128,7 +162,7 @@ def plan(image, specimen, harness, probe_dir, evidence, probe=None, args=(), nam
     if os.listdir(evidence):
         raise Refused(f"evidence: must start empty: {evidence}")
     for ro in (specimen, harness, probe_dir):
-        if evidence == ro or evidence.startswith(ro + "/"):
+        if _within(evidence, ro):
             raise Refused(f"evidence: inside a read-only mount ({ro}); it would be writable")
     if probe is not None and (os.path.basename(probe) != probe or probe.startswith(".")):
         raise Refused(f"probe must be a plain file name inside the probe dir, got {probe!r}")
