@@ -319,5 +319,54 @@ class Sweep(Base):
         self.assertTrue(rows["mine"]["provenance"].startswith("link: "))
         self.assertIn("bad", read(os.path.join(self.out, "SWEEP.md")))
 
+
+class Leads(Base):
+    """Rejected primitives become defensive bug-hunting leads (2026-12-12)."""
+
+    def setUp(self):
+        super().setUp()
+        files = {
+            "srv/handler.py": "import socketserver\nsock.bind(('0.0.0.0', 1))\nvalue = eval(code, scope)\nexec(code, scope)\n",
+            "srv/safe.py": "# never eval(x) here\nsock.bind(('127.0.0.1', 2))\n",
+            "docs/README.md": "```py\neval(x)\n```\nRun `npx -y thing@latest`.\n",
+            "tests/test_handler.py": "exec(src, ns)\n",
+        }
+        for rel, text in files.items():
+            write(os.path.join(self.src, rel), text)
+        quiet(hm.quarantine, self.src, self.out)
+        quiet(hm.inventory, self.out)
+        quiet(hm.leads, self.out)
+        with open(os.path.join(self.out, "leads.json")) as fh:
+            self.data = json.load(fh)
+
+    def test_leads_come_from_code_not_docs_tests_or_comments(self):
+        files = {lead["file"] for lead in self.data["leads"]}
+        self.assertEqual(files, {"srv/handler.py", "srv/safe.py"})
+        safe = [lead for lead in self.data["leads"] if lead["file"] == "srv/safe.py"]
+        self.assertEqual([lead["rule"] for lead in safe], ["R-LISTEN"])      # the comment's eval is not a lead
+
+    def test_leads_group_lines_by_rule_and_file_with_stable_ids(self):
+        ex = [lead for lead in self.data["leads"] if lead["rule"] == "R-EXEC"][0]
+        self.assertEqual((ex["file"], ex["lines"]), ("srv/handler.py", [3, 4]))
+        self.assertEqual([lead["id"] for lead in self.data["leads"]],
+                         [f"L-{n:02}" for n in range(1, len(self.data["leads"]) + 1)])
+        self.assertEqual(self.data["leads"][0]["severity"], "high")          # worst first
+        for lead in self.data["leads"]:
+            self.assertEqual(lead["standing"], "unrun")
+
+    def test_leads_json_is_deterministic_and_leads_md_is_never_clobbered(self):
+        first = read(os.path.join(self.out, "leads.json"))
+        with open(os.path.join(self.out, "LEADS.md"), "a") as fh:
+            fh.write("HUMAN PROBE NOTES\n")
+        quiet(hm.leads, self.out)
+        self.assertEqual(read(os.path.join(self.out, "leads.json")), first)
+        self.assertIn("HUMAN PROBE NOTES", read(os.path.join(self.out, "LEADS.md")))
+        self.assertTrue(os.path.exists(os.path.join(self.out, "LEADS.next.md")))
+
+    def test_leads_md_states_the_rules_of_engagement(self):
+        text = read(os.path.join(self.out, "LEADS.md"))
+        for phrase in ("not a vulnerability", "local copy", "never", "privately"):
+            self.assertIn(phrase, text)
+
 if __name__ == "__main__":
     unittest.main()

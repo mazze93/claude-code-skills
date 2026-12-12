@@ -44,6 +44,10 @@ MUTANTS = [
     ("R-BIND-ALL rule", '("R-BIND-ALL", "network", "high",', '("R-BIND-ALL-OFF", "network", "high",'),
     ("R-LISTEN socket-shaped arg", r"\.bind\s*\(\s*[(\d{]", r"\.bind\s*\("),
     ("code-rule comment downgrade", "if rid in CODE_RULES and not is_md and COMMENT.match(line):", "if False:"),
+    ("leads skip Markdown", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if TEST_PATH.search(x[\"file\"]):"),
+    ("leads skip tests", "if is_markdown(x[\"file\"]) or TEST_PATH.search(x[\"file\"]):", "if is_markdown(x[\"file\"]):"),
+    ("leads severity floor", 'sev_at_least(x["severity"], "high"))):', 'sev_at_least(x["severity"], "info"))):'),
+    ("LEADS.md never clobbered", 'target = os.path.join(out, "LEADS.next.md")', "pass"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
