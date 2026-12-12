@@ -6,7 +6,7 @@ Last updated: 2026-12-12
 - [x] 1. harvest-moon v0.3 code-risk rules (R-EXEC, R-SUBPROCESS, R-BIND-ALL, R-LISTEN); mutants 28/28
 - [x] 2. Harvest the four candidates: verified findings + ledger (HARVEST-LEDGER.md)
 - [x] 3. Design from the ledger
-- [ ] 4. Build + offline tests + mutation check
+- [x] 4. Build: Remote Script (core + shell), stdio MCP server, installer, skill. 29 tests; mutation check 22/22 with an unmutated control (the control caught a flaky test and two tests that guarded nothing)
 - [ ] 5. GATE: install into Live (Mazze)
 - [ ] 6. Draft PR
 

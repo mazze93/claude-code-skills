@@ -50,6 +50,15 @@ MUTANTS = [
 
 def main():
     src = open(TOOL, encoding="utf-8").read()
+    # Control: the unmutated tool must pass, or every "killed" below is meaningless
+    # (found on the ableton-live plugin: a flaky test was "killing" mutants).
+    control = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", HERE],
+                             cwd=os.path.dirname(HERE), capture_output=True, text=True, timeout=300,
+                             env={**os.environ, "HARVEST_MOON_TOOL": TOOL})
+    if control.returncode != 0:
+        print("CONTROL FAILED: the unmutated tool is red; fix that first\n" + control.stderr[-2000:])
+        return 1
+    print("control  unmutated tool is green")
     survivors = 0
     for name, old, new in MUTANTS:
         if src.count(old) != 1:
