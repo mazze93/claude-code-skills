@@ -11,7 +11,17 @@ whatever repository a session opens, so the repository is untrusted input:
   - paths are escaped before printing, so a file or directory name can't
     start a line of its own (forging a finding);
   - --json emits structured findings for machine consumers; the hook parses
-    that, never the human-readable text."""
+    that, never the human-readable text.
+
+Dead-path lists are never truncated here (`count` rides along); consumers
+that need brevity, like the hook, cap their own display and say so.
+
+Cross-repo refs (audit 2026-12-08, fix G): a token whose first segment names a
+repo registered in WORKSPACE.md (found at <root> or above), or one in a
+sentence that names `mazze93/<repo>`, is checked inside that repo, not this
+one. If that repo isn't cloned here the token is listed under
+`cross_repo_unverified`, never silently dropped and never called dead.
+A `...` placeholder (`bench/results/...`) is checked by its concrete prefix."""
 import glob
 import json
 import os
@@ -28,6 +38,12 @@ CHECKS = [
 
 EXT = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,5}$")      # a file extension, not ".3" or "..."
 DOMAIN = re.compile(r"^[\w-]+\.[a-z]{2,}$")             # github.com, ghcr.io, gcr.io
+TOKEN = re.compile(r"`([\w./-]+/[\w./-]+)`")
+OWNERS = ("mazze93",)                                   # GitHub owners whose slugs name a sibling repo
+SLUG = re.compile(r"(?<![\w./-])(?:" + "|".join(OWNERS) + r")/([\w.-]+)(?![\w/-])")
+# Sentence boundaries: end punctuation + space, a blank line, or a list item.
+SENTENCE = re.compile(r"(?<=[.!?])\s+|\n[ \t]*\n|\n[ \t]*(?:[-*+]|\d+\.)[ \t]")
+RANK = {"ok": 0, "unverified": 1, "dead": 2}
 
 
 def not_a_path_claim(tok, repo_dir):
@@ -44,6 +60,62 @@ def not_a_path_claim(tok, repo_dir):
     if os.path.isdir(os.path.join(repo_dir, segs[0])) or EXT.search(segs[-1]):
         return False
     return len(segs) == 2 or len(segs) >= 4
+
+
+def load_registry(start):
+    """{repo basename: absolute path or None if ambiguous} from the nearest
+    WORKSPACE.md at or above <start>. Rows look like `| name | `path` | ...`;
+    relative paths are relative to WORKSPACE.md. Missing registry -> {}."""
+    d = start
+    while True:
+        cand = os.path.join(d, "WORKSPACE.md")
+        if os.path.isfile(cand) and not os.path.islink(cand) and os.path.getsize(cand) <= MAX_BYTES:
+            break
+        parent = os.path.dirname(d)
+        if parent == d:
+            return {}
+        d = parent
+    reg = {}
+    for m in re.finditer(r"^\|[^|\n]+\|\s*`([^`\n]+)`\s*\|", read_text(cand), re.M):
+        path = os.path.expanduser(m.group(1).rstrip("/"))
+        path = os.path.normpath(path if os.path.isabs(path) else os.path.join(d, path))
+        name = os.path.basename(path)
+        reg[name] = path if reg.get(name, path) == path else None
+    return reg
+
+
+def classify(tok, slugs, repo_dir, registry):
+    """One occurrence of a backticked token -> ok | dead | unverified, or None
+    when it isn't a filesystem claim at all."""
+    if tok.startswith(("http", "~", "/")) or SLUG.fullmatch(tok):
+        return None                                     # a URL, home path, or owner/repo slug
+    check = tok
+    if "..." in tok:                                    # placeholder: test the concrete part
+        check = tok.split("...")[0]
+        if "/" not in check.rstrip("/"):
+            return None
+    if os.path.exists(os.path.join(repo_dir, check)) or os.path.exists(check):
+        return "ok"
+    segs = check.split("/")
+    first_is_repo = (segs[0] in registry and len(segs) > 1
+                     and not os.path.isdir(os.path.join(repo_dir, segs[0])))
+    if not first_is_repo and not_a_path_claim(check, repo_dir):
+        return None
+    if ".." in segs:                                    # never resolve upward into another tree
+        return "dead"
+    if first_is_repo:
+        base = registry[segs[0]]
+        if not base or not os.path.isdir(base):
+            return "unverified"
+        return "ok" if os.path.exists(os.path.join(base, *segs[1:])) else "dead"
+    if slugs:
+        bases = [registry.get(n) for n in slugs]
+        if any(b and os.path.exists(os.path.join(b, check)) for b in bases):
+            return "ok"
+        if all(b and os.path.isdir(b) for b in bases):
+            return "dead"
+        return "unverified"
+    return "dead"
 
 
 def escape(s):
@@ -75,7 +147,8 @@ def read_text(rel):
         return fh.read(MAX_BYTES)
 
 
-def scan_file(rel):
+def scan_file(rel, registry=None):
+    registry = registry or {}
     txt = read_text(rel)
     repo_dir = os.path.dirname(rel) or "."
     issues = []
@@ -84,29 +157,38 @@ def scan_file(rel):
         hits = [i + 1 for i, l in enumerate(lines) if re.search(pat, l)]
         if hits:
             issues.append({"kind": "pattern", "label": label, "lines": hits[:6]})
-    dead = sorted(
-        m for m in set(re.findall(r"`([\w./-]+/[\w./-]+)`", txt))
-        if not m.startswith(("http", "~", "/"))
-        and not os.path.exists(os.path.join(repo_dir, m)) and not os.path.exists(m)
-        and not not_a_path_claim(m, repo_dir)
-    )
+    verdict = {}                                        # token -> worst verdict over its occurrences
+    here = os.path.realpath(repo_dir)
+    is_self = lambda n: n == os.path.basename(here) or registry.get(n) == here
+    for sentence in SENTENCE.split(txt):
+        slugs = sorted({n for n in SLUG.findall(sentence) if not is_self(n)})
+        for tok in TOKEN.findall(sentence):
+            v = classify(tok, slugs, repo_dir, registry)
+            if v and RANK[v] >= RANK[verdict.get(tok, "ok")]:
+                verdict[tok] = v
+    dead = sorted(t for t, v in verdict.items() if v == "dead")
+    unverified = sorted(t for t, v in verdict.items() if v == "unverified")
     if dead:
-        issues.append({"kind": "dead_paths", "tokens": dead[:8]})
+        issues.append({"kind": "dead_paths", "tokens": dead, "count": len(dead)})
     dates = re.findall(r"(?:Last updated|Updated|reconciled)[:\s·]*(\d{4}-\d{2}-\d{2})", txt)
-    return {"path": rel, "lines": len(lines), "date": dates[-1] if dates else None,
-            "issues": issues}
+    out = {"path": rel, "lines": len(lines), "date": dates[-1] if dates else None,
+           "issues": issues}
+    if unverified:
+        out["cross_repo_unverified"] = unverified
+    return out
 
 
 def scan(root):
     os.chdir(root)
     root_real = os.path.realpath(".")
+    registry = load_registry(root_real)
     out = []
     for rel in sorted(glob.glob("*/*/CLAUDE.md") + glob.glob("CLAUDE.md")):
         reason = unsafe_reason(rel, root_real)
         if reason:
             out.append({"path": rel, "skipped": reason, "issues": []})
         else:
-            out.append(scan_file(rel))
+            out.append(scan_file(rel, registry))
     return out
 
 
@@ -132,6 +214,9 @@ def main(argv):
         print(f"\n## {escape(f['path'])}  ({f['lines']} lines{tag})")
         print("   clean" if not f["issues"]
               else "\n".join(f"   - {issue_text(i)}" for i in f["issues"]))
+        if f.get("cross_repo_unverified"):
+            print("   · cross-repo refs not checked (repo not cloned here): "
+                  + ", ".join(escape(t) for t in f["cross_repo_unverified"]))
     home_claude = os.path.expanduser("~/.claude/CLAUDE.md")
     print(f"\n## ~/.claude/CLAUDE.md: {'EXISTS' if os.path.exists(home_claude) else 'MISSING — critical, reconstruct it'}")
 

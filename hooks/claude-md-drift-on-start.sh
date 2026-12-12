@@ -61,10 +61,15 @@ printf '%s' "$json" | jq -e '.files | type == "array"' >/dev/null 2>&1 \
 findings=$(printf '%s' "$json" | jq -r '
   .files[] | . as $f |
   if .skipped then "- \($f.path | @json): skipped, \(.skipped)"
-  else .issues[] |
+  else (.issues[] |
     if .kind == "pattern" then "- \($f.path | @json): \(.label) at lines \(.lines | map(tostring) | join(", "))"
-    else "- \($f.path | @json): dead path refs (verify each): \(.tokens | map(@json) | join(", "))"
-    end
+    else "- \($f.path | @json): dead path refs (verify each): \(.tokens[:8] | map(@json) | join(", "))"
+      + (if (.count // (.tokens | length)) > 8 then " (+\((.count // (.tokens | length)) - 8) more; run scan.py for all)" else "" end)
+    end),
+    ((.cross_repo_unverified // []) as $u | if ($u | length) > 0 then
+      "- \($f.path | @json): \($u | length) cross-repo ref(s) not checked (repo not cloned here): \($u[:8] | map(@json) | join(", "))"
+      + (if ($u | length) > 8 then " (+\(($u | length) - 8) more)" else "" end)
+    else empty end)
   end')
 missing_global=""
 [ -f "$HOME/.claude/CLAUDE.md" ] || missing_global=1
