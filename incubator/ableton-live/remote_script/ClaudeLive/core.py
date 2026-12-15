@@ -30,6 +30,8 @@ MAX_COMMANDS_PER_POLL = 8
 MAX_NOTES = 2048
 MAX_NAME = 128
 MIN_TOKEN_LEN = 32
+MAX_NOTE_START = 16384  # schema ceiling; add_notes also requires start < clip.length
+MAX_NOTE_DURATION = 1024
 
 
 def default_state_dir():
@@ -125,8 +127,9 @@ SLOT = {"type": "integer", "minimum": 0, "maximum": 999, "description": "Clip sl
 NAME = {"type": "string", "maxLength": MAX_NAME}
 NOTE = _obj({
     "pitch": {"type": "integer", "minimum": 0, "maximum": 127},
-    "start": {"type": "number", "minimum": 0, "maximum": 16384, "description": "Beats from clip start"},
-    "duration": {"type": "number", "exclusiveMinimum": 0, "maximum": 1024, "description": "Beats"},
+    "start": {"type": "number", "minimum": 0, "maximum": MAX_NOTE_START,
+              "description": "Beats from clip start; must be strictly inside the clip ([0, length))"},
+    "duration": {"type": "number", "exclusiveMinimum": 0, "maximum": MAX_NOTE_DURATION, "description": "Beats"},
     "velocity": {"type": "integer", "minimum": 1, "maximum": 127},
     "mute": {"type": "boolean"},
 }, required=("pitch", "start", "duration"))
@@ -277,6 +280,14 @@ def c_create_clip(song, a, ctx):
 
 def c_add_notes(song, a, ctx):
     clip = _midi_clip(song, a["track"], a["slot"])
+    length = float(clip.length)
+    for i, n in enumerate(a["notes"]):
+        start = float(n["start"])
+        if start >= length:
+            raise CommandError(
+                f"notes[{i}].start {start} is at or past clip length {length}; "
+                "get_clip_notes and clear_notes only cover [0, length)"
+            )
     specs = tuple(ctx["note_spec"](n["pitch"], float(n["start"]), float(n["duration"]),
                                    n.get("velocity", 100), n.get("mute", False)) for n in a["notes"])
     clip.add_new_notes(specs)
@@ -285,7 +296,10 @@ def c_add_notes(song, a, ctx):
 
 def c_clear_notes(song, a, ctx):
     clip = _midi_clip(song, a["track"], a["slot"])
-    clip.remove_notes_extended(0, 128, 0.0, float(clip.length))
+    # Cover the clip and any orphan past the end (schema allows starts up to
+    # MAX_NOTE_START; remove filters by start_time, so +1 includes that bound).
+    span = max(float(clip.length), float(MAX_NOTE_START) + 1.0)
+    clip.remove_notes_extended(0, 128, 0.0, span)
     return {"ok": True}
 
 
@@ -357,10 +371,11 @@ COMMANDS = {
     "create_clip": (c_create_clip, "Create an empty MIDI clip in an empty slot on a MIDI track.",
                     _obj({"track": TRACK, "slot": SLOT, "length_beats": {"type": "number", "minimum": 0.25, "maximum": 1024},
                           "name": NAME}, ("track", "slot", "length_beats"))),
-    "add_notes": (c_add_notes, "Add notes to a MIDI clip (at most 2048 per call).",
+    "add_notes": (c_add_notes, "Add notes to a MIDI clip (at most 2048 per call). Each note's start must be in [0, clip.length).",
                   _obj({"track": TRACK, "slot": SLOT, "notes": {"type": "array", "maxItems": MAX_NOTES, "items": NOTE}},
                        ("track", "slot", "notes"))),
-    "clear_notes": (c_clear_notes, "Remove every note from a MIDI clip.", _obj({"track": TRACK, "slot": SLOT}, ("track", "slot"))),
+    "clear_notes": (c_clear_notes, "Remove every note from a MIDI clip (including any past the clip end).",
+                    _obj({"track": TRACK, "slot": SLOT}, ("track", "slot"))),
     "set_clip_name": (c_set_clip_name, "Rename a clip.", _obj({"track": TRACK, "slot": SLOT, "name": NAME}, ("track", "slot", "name"))),
     "fire_clip": (c_fire_clip, "Launch a clip slot.", _obj({"track": TRACK, "slot": SLOT}, ("track", "slot"))),
     "stop_track": (c_stop_track, "Stop every clip on a track.", _obj({"track": TRACK}, ("track",))),
