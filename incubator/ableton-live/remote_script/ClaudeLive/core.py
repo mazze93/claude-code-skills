@@ -285,8 +285,7 @@ def c_add_notes(song, a, ctx):
         start = float(n["start"])
         if start >= length:
             raise CommandError(
-                f"notes[{i}].start {start} is at or past clip length {length}; "
-                "get_clip_notes and clear_notes only cover [0, length)"
+                f"notes[{i}].start {start} is at or past clip length {length}"
             )
     specs = tuple(ctx["note_spec"](n["pitch"], float(n["start"]), float(n["duration"]),
                                    n.get("velocity", 100), n.get("mute", False)) for n in a["notes"])
