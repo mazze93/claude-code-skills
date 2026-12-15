@@ -112,6 +112,23 @@ class Validation(Base):
         self.assertIn("more than", self.call("add_notes", {"track": 0, "slot": 0, "notes": too_many})["error"])
         self.assertFalse(self.call("add_notes", {"track": 0, "slot": 0, "notes": [{"pitch": 128, "start": 0, "duration": 1}]})["ok"])
         self.assertFalse(self.call("add_notes", {"track": 0, "slot": 0, "notes": [{"pitch": 60, "start": 0, "duration": 0}]})["ok"])
+        # start must be in [0, clip.length); schema alone allows up to MAX_NOTE_START
+        past = self.call("add_notes", {"track": 0, "slot": 0, "notes": [{"pitch": 60, "start": 4, "duration": 1}]})
+        self.assertFalse(past["ok"])
+        self.assertIn("clip length", past["error"])
+        self.assertFalse(self.call("add_notes", {"track": 0, "slot": 0, "notes": [{"pitch": 60, "start": 8, "duration": 1}]})["ok"])
+        self.assertEqual(self.ok("add_notes", {"track": 0, "slot": 0, "notes": [{"pitch": 60, "start": 3.5, "duration": 1}]}),
+                         {"added": 1})
+
+    def test_clear_notes_removes_orphans_past_clip_end(self):
+        # Orphans can exist from Live itself or from a pre-guard add; clear_notes
+        # still promises to remove every note.
+        self.ok("create_clip", {"track": 0, "slot": 0, "length_beats": 4})
+        clip = self.song.tracks[0].clip_slots[0].clip
+        clip.add_new_notes((fake_live.note_spec(60, 8.0, 1.0, 100, False),))
+        self.assertEqual(self.ok("get_clip_notes", {"track": 0, "slot": 0})["notes"], [])
+        self.ok("clear_notes", {"track": 0, "slot": 0})
+        self.assertEqual(clip.notes, [])
 
     def test_out_of_range_indexes_give_errors_not_crashes(self):
         for cmd, args in [("get_track", {"track": 9}), ("fire_clip", {"track": 0, "slot": 9}),
