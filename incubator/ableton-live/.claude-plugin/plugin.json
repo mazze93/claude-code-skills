@@ -1,0 +1,7 @@
+{
+  "name": "ableton-live",
+  "version": "0.1.0",
+  "description": "Drive Ableton Live 12 from Claude Code through a loopback, token-gated Remote Script: tracks, clips, notes, tempo, transport, mixer and device parameters. No screen clicks, no npx/uvx, nothing evaluated.",
+  "author": { "name": "Mazze LeCzzare Frazer" },
+  "license": "MIT"
+}
