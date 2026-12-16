@@ -176,5 +176,100 @@ class Retire(Base):
         self.assertIn("Src → Deprecated", out)
 
 
+ANT_KEY = "sk-ant-api03-SECRETVALUE_0123456789abcdefghijklmnopqrstuvwxyz"
+ANT_ADMIN = "sk-ant-admin01-SECRETVALUE_0123456789abcdefghijklmnopqrstuv"
+ANT_REF = ["--vault", "Src", "--item", "svc deploy", "--field", "password", "--provider", "anthropic"]
+
+
+class AnthropicFake(Fake):
+    """Same vault/gh behaviour; the field holds an Anthropic key and HTTP answers like api.anthropic.com."""
+
+    def __init__(self, key=ANT_KEY, status=200, echo_token=False, **kw):
+        super().__init__(**kw)
+        self.key, self.status, self.echo = key, status, echo_token
+        self.http_calls: list = []
+
+    def run(self, argv, stdin=None):
+        if argv[:3] == ["pass-cli", "item", "view"] and "--field" in argv:
+            self.calls.append((list(argv), stdin))
+            return subprocess.CompletedProcess(argv, 0, self.key + "\n", "")
+        return super().run(argv, stdin)
+
+    def http(self, url, headers):
+        self.http_calls.append((url, dict(headers)))
+        if self.status == 200:
+            return 200, {"request-id": "req_test"}, json.dumps({"data": [{"id": "m"}]})
+        kind = {401: "authentication_error", 403: "permission_error", 429: "rate_limit_error"}.get(
+            self.status, "api_error")
+        msg = f"bad key {self.key}" if self.echo else "bad key"
+        return self.status, {}, json.dumps({"type": "error", "error": {"type": kind, "message": msg}})
+
+
+class AnthropicBase(Base):
+    def go(self, fake, argv):
+        tp.PROVIDERS["anthropic"] = tp.verify_anthropic
+        code, out, err = super().go(fake, argv)
+        both = out + err
+        self.assertNotIn(ANT_KEY, both, "anthropic key reached output")
+        self.assertNotIn(ANT_ADMIN, both, "admin key reached output")
+        for argv_, _ in fake.calls:
+            self.assertFalse(any(ANT_KEY in x or ANT_ADMIN in x for x in argv_), f"key in argv: {argv_}")
+        for url, _h in fake.http_calls:
+            self.assertNotIn(fake.key, url, "key in URL")
+        return code, out, err
+
+
+class Anthropic(AnthropicBase):
+    def test_live_key_sent_in_x_api_key_only(self):
+        f = AnthropicFake()
+        code, out, _ = self.go(f, ["verify", *ANT_REF])
+        self.assertEqual(code, 0, out)
+        self.assertIn("✓ live", out)
+        (url, h), = f.http_calls
+        self.assertTrue(url.startswith("https://api.anthropic.com/v1/models"))
+        self.assertEqual(h["x-api-key"], ANT_KEY)
+        self.assertIn("anthropic-version", h)
+        self.assertNotIn("Authorization", h)
+
+    def test_dead_key_reports_error_type(self):
+        code, out, _ = self.go(AnthropicFake(status=401, echo_token=True), ["verify", *ANT_REF])
+        self.assertEqual(code, 2)
+        self.assertIn("authentication_error", out)
+
+    def test_admin_key_refused_before_any_request(self):
+        f = AnthropicFake(key=ANT_ADMIN)
+        code, _out, err = self.go(f, ["verify", *ANT_REF])
+        self.assertEqual(code, 1)
+        self.assertIn("not a standard Anthropic API key", err)
+        self.assertEqual(f.http_calls, [])
+
+    def test_admin_key_never_provisioned(self):
+        f = AnthropicFake(key=ANT_ADMIN)
+        code, _out, _err = self.go(f, ["provision", *ANT_REF, "--repo", "o/r", "--secret", "CF_TOKEN"])
+        self.assertEqual(code, 1)
+        self.assertFalse(any(a[:3] == ["gh", "secret", "set"] for a, _ in f.calls))
+
+    def test_admin_key_never_retired_as_dead(self):
+        f = AnthropicFake(key=ANT_ADMIN)
+        code, _out, _err = self.go(f, ["retire", *ANT_REF])
+        self.assertEqual(code, 1)
+        self.assertEqual(f.vaults["Src"], ["svc deploy"])
+
+    def test_outage_is_inconclusive_not_dead(self):
+        for status in (0, 429, 500, 529):
+            with self.subTest(status=status):
+                f = AnthropicFake(status=status)
+                code, _out, err = self.go(f, ["retire", *ANT_REF])
+                self.assertEqual(code, 1)
+                self.assertIn("inconclusive", err)
+                self.assertEqual(f.vaults["Src"], ["svc deploy"], "retired a key on an outage")
+
+    def test_provision_live_key_via_stdin(self):
+        f = AnthropicFake()
+        code, out, _ = self.go(f, ["provision", *ANT_REF, "--repo", "o/r", "--secret", "CF_TOKEN"])
+        self.assertEqual(code, 0, out)
+        self.assertEqual([s for a, s in f.calls if a[:3] == ["gh", "secret", "set"]], [ANT_KEY])
+
+
 if __name__ == "__main__":
     unittest.main()

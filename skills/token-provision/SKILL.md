@@ -85,9 +85,12 @@ python3 $T verify --vault V --item I --field F --account-field A --provider clou
 
 Providers: `cloudflare` (account-scoped tokens need the account, so give
 `--account-field` or `--account`; it falls back to the user endpoint) and
-`github` (`/rate_limit`, which reports expiry and classic scopes). For any other
-provider, verify with the same shape in-process; never paste the token into a
-command line.
+`github` (`/rate_limit`, which reports expiry and classic scopes), and `anthropic`
+(`GET /v1/models` with the key in `x-api-key`). The anthropic provider takes only
+standard `sk-ant-api…` keys. It refuses an admin key, or any other kind, before sending a
+request, so that key can't be provisioned into CI or retired as "dead". A 429, a 5xx or a
+network failure is reported as inconclusive, never as dead. For any other provider,
+verify with the same shape in-process; never paste the token into a command line.
 
 ### 3. Compare with what CI holds
 

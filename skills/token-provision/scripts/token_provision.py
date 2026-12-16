@@ -9,7 +9,7 @@ a file, or output.
 Commands
   find TERM...                      Pass items whose title matches (titles, fields, dates)
   inspect  --vault V --item I       field layout of one item, values shown as lengths
-  verify   REF --provider P         is the stored token live? (cloudflare | github)
+  verify   REF --provider P         is the stored token live? (anthropic | cloudflare | github)
   secrets  --repo OWNER/NAME        CI secret names + last-set times; workflows using each
   provision REF --repo R --secret S verify, then set the CI secret from the vault via stdin
   retire   REF [--to VAULT]         move a token item verified dead to the retirement vault
@@ -169,7 +169,30 @@ def verify_github(token: str, _account: Optional[str]) -> dict:
     }
 
 
-PROVIDERS: dict = {"cloudflare": verify_cloudflare, "github": verify_github}
+ANTHROPIC_API_PREFIX = "sk-ant-api"
+
+
+def verify_anthropic(token: str, _account: Optional[str]) -> dict:
+    """Standard API keys only. An admin key (or anything else) is refused before any request,
+    so it can never be provisioned into CI, nor read as "dead" and retired. A 429, 5xx or
+    network failure says nothing about the key, so it raises instead of reporting dead."""
+    if not token.startswith(ANTHROPIC_API_PREFIX):
+        raise RuntimeError(f"not a standard Anthropic API key (expected prefix {ANTHROPIC_API_PREFIX}-); "
+                           "admin and other key kinds are not verified or provisioned here")
+    code, h, body = http_get("https://api.anthropic.com/v1/models?limit=1", {
+        "x-api-key": token, "anthropic-version": "2023-06-01", "User-Agent": "token-provision",
+    })
+    try:
+        err = (json.loads(body).get("error") or {}).get("type")
+    except (ValueError, AttributeError):
+        err = None
+    if code == 0 or code == 429 or code >= 500:
+        raise RuntimeError(f"inconclusive: Anthropic API answered http {code} ({err or 'no error type'})")
+    low = {k.lower(): v for k, v in h.items()}
+    return {"live": code == 200, "http": code, "error": err, "request_id": low.get("request-id")}
+
+
+PROVIDERS: dict = {"cloudflare": verify_cloudflare, "github": verify_github, "anthropic": verify_anthropic}
 
 
 # --- references ----------------------------------------------------------------
