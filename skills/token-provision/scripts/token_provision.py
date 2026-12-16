@@ -177,7 +177,7 @@ def verify_anthropic(token: str, _account: Optional[str]) -> dict:
     so it can never be provisioned into CI, nor read as "dead" and retired. A 429, 5xx or
     network failure says nothing about the key, so it raises instead of reporting dead."""
     if not token.startswith(ANTHROPIC_API_PREFIX):
-        raise RuntimeError(f"not a standard Anthropic API key (expected prefix {ANTHROPIC_API_PREFIX}-); "
+        raise RuntimeError(f"not a standard Anthropic API key (expected a key starting {ANTHROPIC_API_PREFIX}…); "
                            "admin and other key kinds are not verified or provisioned here")
     code, h, body = http_get("https://api.anthropic.com/v1/models?limit=1", {
         "x-api-key": token, "anthropic-version": "2023-06-01", "User-Agent": "token-provision",
