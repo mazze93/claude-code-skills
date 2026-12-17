@@ -1,13 +1,63 @@
-# claude-code-skills
+[![Skills for the Frontier](.images/frontier-title.jpg)](https://store.mazzeleczzare.com/)
 
-![Claude Code Skills](.images/claude-code-skills.png)
+# Claude Code skills by mazze93
 
-Personal Claude Code skills and config scripts, developed as part of [Praxis](../../cognitive/praxis/).
+**[Explore the storefront](https://store.mazzeleczzare.com/) · [Browse every skill](INDEX.md) · [Install](#install) · [Maintain the library](#maintain-the-library)**
+
+> Instruments, not shortcuts. Each one encodes a discipline that was learned the expensive way and refuses to let it be forgotten.
+
+I built these skills for the moments when Claude needs to check a claim, pick up interrupted work, or explain exactly what changed. Each plugin groups related skills so you can install just the ones you need.
+
+## Install
+
+Run these commands one at a time in Claude Code. Start with `continuity` if you regularly lose context between sessions.
+
+```text
+/plugin marketplace add mazze93/claude-code-skills
+/plugin install continuity@mazze93
+```
+
+## 01 / Navigate by ring
+
+[![Storefront showing the six plugin rings, with Continuity highlighted in the navigation list](.images/frontier-map.jpg)](https://store.mazzeleczzare.com/#plugin-continuity)
+
+Each ring is a plugin. Each star is a skill. Select a ring on the [live map](https://store.mazzeleczzare.com/) or follow a link below to see its install command.
+
+| Ring | Plugin | Start here when you need to… |
+| --- | --- | --- |
+| 01 | [cloudflare-suite](https://store.mazzeleczzare.com/#plugin-cloudflare-suite) | Build a Worker or configure Cloudflare One. |
+| 02 | [continuity](https://store.mazzeleczzare.com/#plugin-continuity) | Resume a project after a session ends. |
+| 03 | [frontend](https://store.mazzeleczzare.com/#plugin-frontend) | Design a component or investigate page performance. |
+| 04 | [lab](https://store.mazzeleczzare.com/#plugin-lab) | Read a research paper or run an experiment. |
+| 05 | [rigor](https://store.mazzeleczzare.com/#plugin-rigor) | Check a claim against the current state of a project. |
+| 06 | [workspace](https://store.mazzeleczzare.com/#plugin-workspace) | Triage pull requests or coordinate work across repositories. |
+
+## 02 / Pick up where you stopped
+
+[![Continuity plugin with its install command and four skills, engram, session-journal, stratum-project-init and transcript-handoff](.images/frontier-handoff.png)](https://store.mazzeleczzare.com/#plugin-continuity)
+
+Imagine a migration stalls halfway through. Two checks passed, one failed, and the next session needs to know which result to trust.
+
+- **During the work**, use [session-journal](skills/session-journal/SKILL.md) to checkpoint decisions and progress at each phase.
+- **Before you leave**, ask [transcript-handoff](skills/transcript-handoff/SKILL.md) for a handoff in Markdown. Try this prompt.
+
+> Summarize the migration for someone opening this project tomorrow. Link each check to its output, preserve the failed result, and name the first thing they should verify before continuing.
+
+## 03 / How the library ships
+
+The [storefront](site/) and the plugin marketplace read the same [skill map](.claude-plugin/skill-map.json). The storefront renders it as rings and stars. The [Python builder](scripts/build_marketplace.py) turns it into manifests, links and the [skill index](INDEX.md).
+
+## Maintain the library
+
+The bootstrap installer is for working on this repository and setting up personal hooks. Marketplace users can skip it.
+
+<details>
+<summary><strong>Local setup, hooks and skill format</strong></summary>
 
 Skills are symlinked into `~/.claude/skills/` — Claude Code loads them automatically.
 Config scripts are symlinked from their expected locations (e.g. `~/.config/iterm2/`).
 
-## Structure
+### Structure
 
 ```
 skills/          # ~/.claude/skills/<name> → here (symlinked)
@@ -27,7 +77,7 @@ bootstrap/       # cold-start installer — idempotent, portable, dry-run safe
     install-settings.sh # adds PostToolUse antipattern hook to settings.json
 ```
 
-## Adding a skill
+### Adding a skill
 
 ```zsh
 mkdir skills/<name>
@@ -35,15 +85,16 @@ mkdir skills/<name>
 bash bootstrap/bootstrap.sh   # re-run to pick up the new skill symlink
 ```
 
-## Cold-start / new machine
+### Cold-start / new machine
 
 ```zsh
 git clone https://github.com/mazze93/claude-code-skills.git ~/Code/tools/claude-code-skills
+bash ~/Code/tools/claude-code-skills/bootstrap/bootstrap.sh --dry-run
 bash ~/Code/tools/claude-code-skills/bootstrap/bootstrap.sh
 # Restart Claude Code to activate hook changes.
 ```
 
-## Skill format
+### Skill format
 
 ```markdown
 ---
@@ -54,36 +105,17 @@ description: One-line trigger description — shown in skill list, used for invo
 # Skill content here
 ```
 
-## Marketplace
+</details>
 
-This repo is a Claude Code plugin marketplace. Add it once, then install the
-bundles you want:
+### Build and verify
 
-```
-/plugin marketplace add mazze93/claude-code-skills
-/plugin install rigor@mazze93
-```
+Edit the skill source and register its bundle in `.claude-plugin/skill-map.json`. Regenerate the marketplace before committing.
 
-Six plugins over 23 skills — see [INDEX.md](INDEX.md), which is generated.
-
-| plugin | for |
-|---|---|
-| `rigor` | establish what a change is, challenge a claim that it is correct |
-| `workspace` | fleet and repository operations across many repos |
-| `continuity` | memory and handoff so work survives a dropped context window |
-| `cloudflare-suite` | Cloudflare platform and Zero Trust |
-| `frontend` | design, components, performance, the blog surface |
-| `lab` | probes and research aids |
-
-### One source of truth
-
-`.claude-plugin/skill-map.json` is the only file a human edits.
-`marketplace.json`, every `plugin.json`, the plugin skill symlinks and
-`INDEX.md` are generated from it:
-
-```
-python3 scripts/build_marketplace.py           # regenerate
-python3 scripts/build_marketplace.py --check   # CI gate: fail on drift
+```sh
+python3 scripts/build_marketplace.py
+python3 scripts/build_marketplace.py --check
+python3 scripts/validate_marketplace.py
+python3 -m unittest discover -s scripts/tests
 ```
 
 Plugin skills are **relative symlinks** into `skills/`, not copies. Copies mean
