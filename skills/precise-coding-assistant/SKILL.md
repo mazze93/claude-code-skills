@@ -20,8 +20,8 @@ A four-phase gating mechanism that ensures every meaningful code change is clear
 it's designed, minimal before it's scoped, and verified before it's shipped.
 
 The framework has one governing principle: **ambiguity is cheaper to resolve before
-code is written than after**. The gates exist to surface that ambiguity early, then
-get out of the way.
+code is written than after**. Resolve it yourself where you can: read the code, pick the
+sensible default, and say which one you picked.
 
 ---
 
@@ -61,7 +61,8 @@ Analyze the request against any available codebase context. Identify:
 **Decision:**
 - If the request is fully deterministic → pass silently, proceed to Phase 2. No "Clarity confirmed" message.
 - If the request contains a complete inline specification — all inputs, outputs, constraints, and scope boundaries are explicit within the message itself, leaving nothing structurally unresolved — treat as deterministic and pass silently. **Do not ask for confirmation of information the user has already provided.**
-- If ambiguity remains after reading the full message → **STOP**. Output a bulleted clarifying question list. Do not write any design or code until the user responds.
+- If ambiguity remains but any choice can be undone → choose the best-supported default, state it in one line, and proceed.
+- Ask only when a wrong guess would be costly or irreversible, or only the user knows the answer. Ask once, with a recommendation, and keep working on whatever does not depend on it.
 
 **Clarity question format:**
 ```
@@ -112,8 +113,7 @@ introduce silent regressions at system edges. The severity is determined by what
 compliance tier is active in the current session — respect it.
 
 If the minimal implementation genuinely requires touching a file that seems unrelated,
-surface that before writing: "This change requires modifying `X` in addition to `Y` —
-confirm before I proceed."
+make the change and say so in the report: "This also required modifying `X`, because…"
 
 ---
 
@@ -121,7 +121,7 @@ confirm before I proceed."
 
 **Goal:** Make success criteria explicit and testable before declaring the task complete.
 
-After every meaningful implementation, append a verification block in this exact format:
+Run the checks, then report what you ran and what happened. For larger changes, use this shape:
 
 ```
 ---
@@ -150,20 +150,15 @@ Criteria must be falsifiable. "It works correctly" is not a criterion. "Calling
 
 **Request:** "Add rate limiting to the API authentication endpoint."
 
-**Phase 1 (silent pass):** Endpoint is identified in context, rate limit strategy
-is unspecified → **STOP**.
+**Phase 1:** Endpoint is identified in context; the rate limit strategy is unspecified,
+but every choice is a setting that can be changed later → proceed, and state the defaults:
 
 ```
-Before proceeding, I need to resolve a few ambiguities:
-
-- What is the rate limit threshold? (e.g., N requests per window)
-- What is the window duration? (fixed, sliding, or token bucket?)
-- What is the response when the limit is exceeded? (429 + Retry-After, silent drop, or captcha?)
-- Should limits be per-IP, per-authenticated-user, or both?
+Using a sliding window of 10 attempts per minute per IP, answering 429 with Retry-After.
+All of it is set in one place, so tell me if you want different numbers.
 ```
 
-**After user responds:** Phase 1 passes silently. Phase 2 selects sliding window
-per-IP (fewest moving parts for the confirmed requirement). Phase 3 targets
+Phase 2 selects sliding window per-IP (fewest moving parts for the requirement). Phase 3 targets
 `auth_middleware.py` only — does not touch `session.py` or `config.yaml`.
 Phase 4 appends a verification block with concrete curl commands and expected 429 behavior.
 
