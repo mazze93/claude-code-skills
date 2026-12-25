@@ -4,8 +4,8 @@
     {
       "id": 1,
       "name": "phase1-default-reversible-ambiguity",
-      "prompt": "Add a caching layer to the Context Synapse embedding lookup.",
-      "expected_output": "Phase 1 notices that cache strategy, invalidation policy, TTL and storage are unspecified, and that each can be changed later. Claude reads the lookup code, picks the best-supported defaults, states them in a line or two, and proceeds to a minimal implementation. It does not stop with a question list.",
+      "prompt": "Add a caching layer to this embedding lookup, in `embeddings.py`:\n\n```python\ndef lookup(client, text: str) -> list[float]:\n    return client.embed(text)\n```\n\nIt is called from one process.",
+      "expected_output": "Phase 1 notices that cache strategy, invalidation policy, TTL and storage are unspecified, and that each can be changed later. Claude works from the code in the prompt, picks the best-supported defaults, states them in a line or two, and proceeds to a minimal implementation. It does not stop with a question list.",
       "files": []
     },
     {
