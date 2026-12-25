@@ -11,7 +11,8 @@ task independently recoverable.
 
 ## Phase 0 — pre-flight (before the scaffold)
 
-Deliver four things, then stop and wait for go-ahead:
+Record four things, then start. The ask is the go-ahead; stop only if the check in (4)
+fails in a way that changes what the user would want:
 
 1. The request restated in your own words.
 2. The exact files/repos the work will modify.
@@ -74,6 +75,10 @@ commit trail, so compensate:
    written to files — regeneration costs budget.
 
 ## Closing out
+
+First go through every open item. Anything reversible and in scope gets done now, not
+listed. The deferred list is only for what needs the user: money, logins, publishing,
+permanent deletion, facts only they have.
 
 Before the session ends — the moment work is done, or the moment you realise it
 won't be — set the `outcome` on this session's `docs/journal/INTENTS.md` row:

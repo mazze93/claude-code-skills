@@ -40,7 +40,8 @@ A failure is something you recover from, not something the tool learns from.
 10. **Honest verdicts.** INCONCLUSIVE is a result. So is "left for a blind judge because I
     had seen the key".
 11. **One ask, one intent.** Each ask gets its INTENTS row before contact. A new ask that
-    arrives mid-session gets its own row. Work beyond the stated ask is offered, not done.
+    arrives mid-session gets its own row. Finishing the ask, including the
+    fixes its findings call for, is in scope; unrelated new work is offered in one line.
     Of the first 14 closed rows, 10 diverged, mostly by growth absorbed into one row; a
     divergence is still recorded honestly, never relabelled after the fact.
 12. **Close the loop every session.** Start with `ws streams`. Take the top Claude-owned
