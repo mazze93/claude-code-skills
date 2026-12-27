@@ -69,12 +69,14 @@ MUTANTS = [
     ("repeated units collapsed", "if frozenset(terms) in seen:", "if False:"),
     ("Persian joiner allowed", 'line = PERSIAN_JOINER.sub("", line)', "pass"),
     ("Persian joiner stays narrow", 'line = PERSIAN_JOINER.sub("", line)', 'line = line.replace("\\u200c", "")'),
+    ("score hidden from the reviewer", "`{_md_cell(closest)}` | |\")", "`{_md_cell(closest)}` | {r['overlap']} |\")"),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
 
 def main():
-    src = open(TOOL, encoding="utf-8").read()
+    with open(TOOL, encoding="utf-8") as fh:
+        src = fh.read()
     # Control: the unmutated tool must pass, or every "killed" below is meaningless
     # (found on the ableton-live plugin: a flaky test was "killing" mutants).
     control = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", HERE],

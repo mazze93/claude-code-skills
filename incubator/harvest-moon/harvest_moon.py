@@ -708,10 +708,12 @@ def _harvest_md(inv, review, ours, method=()):
          "5. Withdrawn ideas stay in the ledger with the reason.",
          "6. Judge each unit before reading the key at the bottom. Some units were chosen at random as a control.",
          "", "## Units to review", "",
-         "| # | Unit | Words | Closest of ours | Overlap | Idea? (y/n + one line) |", "|---|---|---|---|---|---|"]
+         "| # | Unit | Words | Closest of ours | Idea? (y/n + one line) |", "|---|---|---|---|---|"]
+    # No score here: overlap decides the rank, so showing it gives the control away
+    # (Graphify harvest, 2026-12-26). It goes in the key.
     for n, (_, r) in enumerate(review, 1):
         closest = os.path.relpath(r["closest"], os.path.commonpath([r["closest"]] + list(ours))) if r["closest"] else "-"
-        L.append(f"| {n} | `{_md_cell(r['id'])}` | {r['words']} | `{_md_cell(closest)}` | {r['overlap']} | |")
+        L.append(f"| {n} | `{_md_cell(r['id'])}` | {r['words']} | `{_md_cell(closest)}` | |")
     L += ["", "## Method units (masked: read for method, re-author without the flagged part, never copy)", "",
           "| Unit | Flags |", "|---|---|"]
     L += [f"| `{_md_cell(u['id'])}` | {', '.join(u['flags'])} |" for u in method] or ["| (none) | |"]
@@ -722,6 +724,7 @@ def _harvest_md(inv, review, ours, method=()):
           "## Control key (read after judging)", "",
           "R = ranked by novelty against our skills, C = random control (seeded by specimen hash).", "",
           " ".join(f"{n}:{k}" for n, (k, _) in enumerate(review, 1)), "",
+          "Overlap with our closest file: " + " ".join(f"{n}={r['overlap']}" for n, (_, r) in enumerate(review, 1)), "",
           "If the C rows give as many ideas as the R rows, the novelty ranking adds nothing and should be "
           "replaced, not trusted.", ""]
     return "\n".join(L)

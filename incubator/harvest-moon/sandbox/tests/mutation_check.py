@@ -83,7 +83,8 @@ def main():
     print("control  unmutated copy is green")
     survivors = 0
     for name, fname, old, new in MUTANTS:
-        src = open(os.path.join(SRC, fname), encoding="utf-8").read()
+        with open(os.path.join(SRC, fname), encoding="utf-8") as fh:
+            src = fh.read()
         if src.count(old) != 1:
             print(f"BROKEN   {name}: text found {src.count(old)} times in {fname}")
             survivors += 1

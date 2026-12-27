@@ -23,6 +23,10 @@ jobs:
       - name: Unit tests
         working-directory: incubator/harvest-moon
         run: python3 -m unittest discover -s tests -v
+      # unittest exits 0 on a leaked file handle; this doesn't.
+      - name: Leak check (tracemalloc)
+        working-directory: incubator/harvest-moon
+        run: python3 -I tests/leak_check.py tests sandbox/tests
       # Each guard disabled on its own must turn the suite red.
       - name: Mutation check
         working-directory: incubator/harvest-moon

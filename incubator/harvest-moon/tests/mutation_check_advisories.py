@@ -47,7 +47,8 @@ def main():
         print("CONTROL FAILED: the unmutated tool is red; fix that first")
         return 1
     print("control  unmutated tool is green")
-    src = open(TOOL, encoding="utf-8").read()
+    with open(TOOL, encoding="utf-8") as fh:
+        src = fh.read()
     survivors = 0
     for name, old, new in MUTANTS:
         if src.count(old) != 1:

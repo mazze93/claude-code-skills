@@ -250,6 +250,18 @@ class Harvest(Base):
         self.assertEqual(key.count(":C"), 3)
         self.assertEqual(key.count(":R"), 5)
 
+    def test_the_score_that_decides_rank_is_only_in_the_key(self):
+        quiet(hm.harvest, self.out, [self.ours], controls=3, top=5)
+        table, key = self.harvest_text().split("## Control key")
+        rows = [r for r in table.split("## Units to review")[1].split("## Method")[0].splitlines()
+                if r.startswith("| ") and not r.startswith("| #")]
+        self.assertEqual(len(rows), 8)
+        self.assertNotIn("Overlap", table)
+        for r in rows:
+            self.assertEqual(r.count("|"), 6, r)
+            self.assertNotRegex(r, r"\| [01]\.\d+ \|")
+        self.assertRegex(key, r"Overlap with our closest file: 1=[01]\.\d+")
+
     def test_existing_harvest_is_never_clobbered(self):
         quiet(hm.harvest, self.out, [self.ours])
         with open(os.path.join(self.out, "HARVEST.md"), "a") as fh:
@@ -338,7 +350,7 @@ class Sweep(Base):
         lock = os.path.join(self.t, "lock.json")
         write(lock, json.dumps({"skills": {"bad": {"source": "evil/bad", "commit": "abc"}}}))
         quiet(hm.sweep, root, self.out, lock)
-        rows = {r["name"]: r for r in json.load(open(os.path.join(self.out, "SWEEP.json")))["skills"]}
+        rows = {r["name"]: r for r in json.loads(read(os.path.join(self.out, "SWEEP.json")))["skills"]}
         self.assertEqual(rows["bad"]["verdict"], "same pattern: unpinned or auto-yes package runs")
         self.assertEqual(rows["bad"]["provenance"], "lock: evil/bad @abc")
         self.assertEqual(rows["wrangler-ish"]["verdict"], "runs packages (pinned or named; review)")

@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
-- harvest-moon v0.4.1: translated docs and repeated units no longer compete in the novelty ranking (28 of 35 review units in one harvest were translated READMEs), and a lone U+200C between Persian letters is no longer reported as hidden text.
+- harvest-moon v0.4.1: translated docs and repeated units no longer compete in the novelty ranking (27 of 35 review units in one harvest were translations), and a lone U+200C between Persian letters is no longer reported as hidden text. The review table no longer shows the overlap score, which decides the rank and so gave the random control away; it is in the key. `tests/leak_check.py` runs the suites under tracemalloc and fails on a leaked file handle; the ones it found, in test code and `sandbox.py`, are closed.
 
 ### Added
 - Private-first for third-party research (HOUSE-STYLE rule 15): `quarantine`, `harvest`, `leads`, `sweep` and sandbox `run`/`check` refuse destinations inside a repo GitHub doesn't report as PRIVATE, like `advisories fetch` already did. The records committed here by mistake (`incubator/harvest-moon-workspace/`) moved to `mazze93/claude-plugins-private` `research/`; both workspace paths are now gitignored. Mutation checks: harvest-moon 46/46, sandbox 42/42.
