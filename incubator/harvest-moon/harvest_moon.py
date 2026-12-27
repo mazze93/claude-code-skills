@@ -51,7 +51,7 @@ import tarfile
 import tempfile
 import unicodedata
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 MAX_FILE = 4 << 20          # files bigger than this are recorded, not kept
 MAX_TOTAL = 200 << 20       # whole specimen
 SEVERITIES = ("info", "medium", "high", "critical")
@@ -165,6 +165,18 @@ STOP = set("""this that with from have will your what when then than they them t
 these those into only also just more most must should would could about which while where
 using used uses each other such some very like make made does done here over under after
 before because file files skill skills code example examples true false none null""".split())
+
+
+# Found on Graphify @64c17f0 (2026-12-26): 28 of 35 review units were translated READMEs.
+# A translation shares no vocabulary with our English skills, so it always looks novel.
+# English locales stay in, and so do names like guide.js.md.
+TRANSLATED = re.compile(
+    r"(?:^|/)(?:translations?|i18n|l10n|locales?)/(?!en[-_/])[a-z]{2,3}(?:[-_][A-Za-z]{2,4})?/"
+    r"|(?:^|/)README[._-](?!en[-_.])[a-z]{2}\.(?:md|mdx|markdown)$"
+    r"|\.(?!en[-_])[a-z]{2,3}[-_][A-Z][A-Za-z]{1,3}\.(?:md|mdx|markdown)$")
+# Same run: Persian spelling needs U+200C between letters. Only a lone one between two
+# Arabic-script letters is ordinary text; anywhere else it still counts as hidden.
+PERSIAN_JOINER = re.compile("(?<=[\u0620-\u06ff])\u200c(?=[\u0620-\u06ff])")
 
 
 def is_markdown(path):
@@ -430,6 +442,7 @@ def _flags_for_line(line):
             if rid == "R-AUTOYES" and PINNED.search(bare) and "@latest" not in bare:
                 sev, why = "medium", why + " (on an exact pinned version)"
             out.append((rid, cat, sev, why))
+    line = PERSIAN_JOINER.sub("", line)
     if HIDDEN.search(line):
         names = sorted({unicodedata.name(c, hex(ord(c))) for c in HIDDEN.findall(line)})
         out.append(("R-HIDDEN-UNICODE", "hidden", "critical",
@@ -630,7 +643,7 @@ def harvest(out, ours, controls=10, top=25):
     corpus = _our_corpus(ours)
     if not corpus:
         raise SystemExit("harvest: --ours matched no .md files; novelty can't be scored against nothing")
-    cache, rows = {}, []
+    cache, rows, seen = {}, [], set()
     # Method lives in SKILL.md, and there it is usually wrapped around the very command
     # that got the unit masked. Those units are listed for reading, never for copying.
     method = [u for u in inv["units"] if u["masked"] and os.path.basename(u["file"]) == "SKILL.md"]
@@ -640,11 +653,16 @@ def harvest(out, ours, controls=10, top=25):
         if (u["masked"] or u["words"] < 25 or not is_markdown(u["file"])
                 or LICENSE_FILE.match(os.path.basename(u["file"]))):
             continue
+        if TRANSLATED.search(u["file"]):
+            continue
         if u["file"] not in cache:
             cache[u["file"]] = (_read_text(os.path.join(spec, u["file"])) or "").splitlines()
         terms = _terms("\n".join(cache[u["file"]][u["start"] - 1:u["end"]]))
         if not terms:
             continue
+        if frozenset(terms) in seen:        # generated copies of one unit are one idea
+            continue
+        seen.add(frozenset(terms))
         best, best_path = 0.0, None
         for path, ot in corpus.items():
             cover = len(terms & ot) / len(terms)        # share of this unit's vocabulary we already use there
@@ -690,10 +708,12 @@ def _harvest_md(inv, review, ours, method=()):
          "5. Withdrawn ideas stay in the ledger with the reason.",
          "6. Judge each unit before reading the key at the bottom. Some units were chosen at random as a control.",
          "", "## Units to review", "",
-         "| # | Unit | Words | Closest of ours | Overlap | Idea? (y/n + one line) |", "|---|---|---|---|---|---|"]
+         "| # | Unit | Words | Closest of ours | Idea? (y/n + one line) |", "|---|---|---|---|---|"]
+    # No score here: overlap decides the rank, so showing it gives the control away
+    # (Graphify harvest, 2026-12-26). It goes in the key.
     for n, (_, r) in enumerate(review, 1):
         closest = os.path.relpath(r["closest"], os.path.commonpath([r["closest"]] + list(ours))) if r["closest"] else "-"
-        L.append(f"| {n} | `{_md_cell(r['id'])}` | {r['words']} | `{_md_cell(closest)}` | {r['overlap']} | |")
+        L.append(f"| {n} | `{_md_cell(r['id'])}` | {r['words']} | `{_md_cell(closest)}` | |")
     L += ["", "## Method units (masked: read for method, re-author without the flagged part, never copy)", "",
           "| Unit | Flags |", "|---|---|"]
     L += [f"| `{_md_cell(u['id'])}` | {', '.join(u['flags'])} |" for u in method] or ["| (none) | |"]
@@ -704,6 +724,7 @@ def _harvest_md(inv, review, ours, method=()):
           "## Control key (read after judging)", "",
           "R = ranked by novelty against our skills, C = random control (seeded by specimen hash).", "",
           " ".join(f"{n}:{k}" for n, (k, _) in enumerate(review, 1)), "",
+          "Overlap with our closest file: " + " ".join(f"{n}={r['overlap']}" for n, (_, r) in enumerate(review, 1)), "",
           "If the C rows give as many ideas as the R rows, the novelty ranking adds nothing and should be "
           "replaced, not trusted.", ""]
     return "\n".join(L)

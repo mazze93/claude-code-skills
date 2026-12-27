@@ -216,7 +216,8 @@ class Plan(unittest.TestCase):
 
 class Records(unittest.TestCase):
     def test_dockerfile_base_pinned(self):
-        text = open(os.path.join(SANDBOX_DIR, "Dockerfile"), encoding="utf-8").read()
+        with open(os.path.join(SANDBOX_DIR, "Dockerfile"), encoding="utf-8") as fh:
+            text = fh.read()
         self.assertTrue(sb.base_pinned(text), "Dockerfile FROM must carry @sha256:<64 hex>")
         self.assertFalse(sb.base_pinned("FROM python:3.11-slim\n"))
         self.assertIsNone(re.search(r"(?im)^#\s*syntax\s*=", text), "no BuildKit frontend pull")

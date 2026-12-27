@@ -280,7 +280,8 @@ def write_record(evidence, record):
 def pull(resolve=None):
     """Pull the base by the digest the Dockerfile pins. --resolve TAG instead
     pulls a tag once and prints the digest to pin (the first pin, or a bump)."""
-    text = open(os.path.join(HERE, "Dockerfile"), encoding="utf-8").read()
+    with open(os.path.join(HERE, "Dockerfile"), encoding="utf-8") as fh:
+        text = fh.read()
     ref = resolve or (BASE_REF.search(text).group(1) if BASE_REF.search(text) else None)
     if not ref:
         raise Refused("Dockerfile base is not pinned by digest; use --resolve TAG to find the digest")
@@ -295,7 +296,8 @@ def pull(resolve=None):
 
 
 def build():
-    text = open(os.path.join(HERE, "Dockerfile"), encoding="utf-8").read()
+    with open(os.path.join(HERE, "Dockerfile"), encoding="utf-8") as fh:
+        text = fh.read()
     if not base_pinned(text):
         raise Refused("Dockerfile base image is not pinned by digest")
     # --network none: the build's RUN steps get no network either.

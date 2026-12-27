@@ -18,6 +18,11 @@ adv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(adv)
 
 
+def read(path, mode="r"):
+    with open(path, mode) as fh:
+        return fh.read()
+
+
 def alert(**kw):
     base = {"ghsa": "GHSA-aaaa", "cve": "CVE-1", "severity": "medium", "cwes": ["CWE-116"], "summary": "s",
             "ecosystem": "npm", "package": "css-what", "manifest": "site/package-lock.json",
@@ -141,7 +146,7 @@ class Ledger(unittest.TestCase):
                        alert(ghsa="GHSA-dev", package="vite", severity="high", scope="development", cwes=[])],
             "o/app": [alert(scope="development")],
         })
-        rows = json.load(open(os.path.join(out, "advisories.json")))
+        rows = json.loads(read(os.path.join(out, "advisories.json")))
         self.assertEqual([(r["id"], r["ghsa"]) for r in rows],
                          [("A-01", "GHSA-ws"), ("A-02", "GHSA-dev"), ("A-03", "GHSA-aaaa")])
         css = rows[2]
@@ -154,18 +159,18 @@ class Ledger(unittest.TestCase):
 
     def test_json_byte_identical_and_md_write_once(self):
         out = self.make({"o/r": [alert()]})
-        first = open(os.path.join(out, "advisories.json"), "rb").read()
+        first = read(os.path.join(out, "advisories.json"), "rb")
         with open(os.path.join(out, "ADVISORIES.md"), "a") as fh:
             fh.write("\nhuman triage\n")
         with contextlib.redirect_stdout(io.StringIO()):
             adv.ledger(out)
-        self.assertEqual(open(os.path.join(out, "advisories.json"), "rb").read(), first)
-        self.assertIn("human triage", open(os.path.join(out, "ADVISORIES.md")).read())
+        self.assertEqual(read(os.path.join(out, "advisories.json"), "rb"), first)
+        self.assertIn("human triage", read(os.path.join(out, "ADVISORIES.md")))
         self.assertTrue(os.path.exists(os.path.join(out, "ADVISORIES.next.md")))
 
     def test_untrusted_summary_cannot_break_the_table(self):
         out = self.make({"o/r": [alert(summary="x | y\n| A-99 | critical | `<script>`")]})
-        md = open(os.path.join(out, "ADVISORIES.md")).read()
+        md = read(os.path.join(out, "ADVISORIES.md"))
         row = [l for l in md.splitlines() if l.startswith("| A-01")]
         self.assertEqual(len(row), 1)
         self.assertNotIn("A-99 |", md.replace("\\|", ""))
@@ -173,7 +178,7 @@ class Ledger(unittest.TestCase):
 
     def test_unavailable_listed_and_private_warning_present(self):
         out = self.make({"o/a": [alert()]}, unavailable={"o/b"})
-        md = open(os.path.join(out, "ADVISORIES.md")).read()
+        md = read(os.path.join(out, "ADVISORIES.md"))
         self.assertIn("o/b: HTTP 403", md)
         self.assertIn("stays in a private repo", md)
 
