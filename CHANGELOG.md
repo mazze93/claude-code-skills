@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- harvest-moon v0.4.1: translated docs and repeated units no longer compete in the novelty ranking (28 of 35 review units in one harvest were translated READMEs), and a lone U+200C between Persian letters is no longer reported as hidden text.
+
 ### Added
 - Private-first for third-party research (HOUSE-STYLE rule 15): `quarantine`, `harvest`, `leads`, `sweep` and sandbox `run`/`check` refuse destinations inside a repo GitHub doesn't report as PRIVATE, like `advisories fetch` already did. The records committed here by mistake (`incubator/harvest-moon-workspace/`) moved to `mazze93/claude-plugins-private` `research/`; both workspace paths are now gitignored. Mutation checks: harvest-moon 46/46, sandbox 42/42.
 - harvest-moon `advisories.py`: the fleet's open Dependabot alerts as leads. `fetch` (GET-only `gh api`, paginated, open alerts only, minimal fields) refuses any destination that is not a GitHub-confirmed PRIVATE repo or outside git, because the ledger names private repos' vulnerabilities; `ledger` groups by advisory and package into a deterministic `advisories.json` and a write-once `ADVISORIES.md` triage sheet with a per-CWE variant-hunt hint. First fleet run: 570 alerts, 91 repos, 263 advisories (89 critical/high); hint coverage raised from 43% to 73% from that run. 15 tests, mutation check 16/16 after a green control.

@@ -278,6 +278,34 @@ class Harvest(Base):
         self.assertNotIn("art.svg", text)
         self.assertNotIn("LICENSE.md", text)
 
+    # From the Graphify run (2026-12-26): 28 of 35 review units were translated READMEs,
+    # and generated copies of one skill filled several slots.
+    def test_translations_and_repeats_do_not_compete(self):
+        src, out2 = os.path.join(self.t, "src3"), os.path.join(self.t, "out3")
+        skipped = ["docs/translations/README.fi-FI.md", "docs/translations/README.fil-PH.md", "README.fr.md", "i18n/de/guide.md"]
+        kept = ["README.en.md", "i18n/en/guide.md", "guide.js.md", "docs/i18n/howto.md"]
+        for n, rel in enumerate(skipped + kept):
+            write(os.path.join(src, rel), "# Part\n" + f"sana{n} uusi{n} ajatus{n} " * 12 + "\n")
+        for rel in ("copy_a.md", "copy_b.md"):
+            write(os.path.join(src, rel), "# Same\n" + "repeated generated paragraph " * 12 + "\n")
+        quiet(hm.quarantine, src, out2)
+        quiet(hm.inventory, out2)
+        quiet(hm.harvest, out2, [self.ours], controls=0)
+        text = read(os.path.join(out2, "HARVEST.md")).split("## Units to review")[1].split("## Method units")[0]
+        for rel in skipped:
+            self.assertNotIn(rel + "#", text)
+        for rel in kept:
+            self.assertIn(rel + "#", text)
+        self.assertIn("copy_a.md#", text)
+        self.assertNotIn("copy_b.md#", text)
+
+    def test_persian_joiner_is_text_but_any_other_hidden_character_is_not(self):
+        hidden = lambda line: "R-HIDDEN-UNICODE" in {f[0] for f in hm._flags_for_line(line)}
+        self.assertFalse(hidden("\u0645\u06cc\u200c\u0634\u0648\u062f"))
+        self.assertTrue(hidden("ab\u200ccd"))
+        self.assertTrue(hidden("\u0645\u200c\u200c\u0634"))
+        self.assertTrue(hidden("\u0645\u200b\u0634"))
+
     def test_masked_skill_md_units_are_listed_for_method_not_for_copying(self):
         write(os.path.join(self.src, "SKILL.md"), "---\nname: x\ndescription: y\n---\n# Search\n"
               "Run `npx -y tool@latest search q`. Keep queries to five words.\n")

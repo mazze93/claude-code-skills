@@ -65,6 +65,10 @@ MUTANTS = [
     ("private-first: leads guarded", "def leads(out):\n    private_destination(out)\n", "def leads(out):\n"),
     ("private-first: quarantine guarded", "def quarantine(source, out, ref=None):\n    private_destination(out)\n", "def quarantine(source, out, ref=None):\n"),
     ("private-first: inventory guarded", "def inventory(out, fail_on=None):\n    private_destination(out)\n", "def inventory(out, fail_on=None):\n"),
+    ("translations skipped", 'if TRANSLATED.search(u["file"]):', "if False:"),
+    ("repeated units collapsed", "if frozenset(terms) in seen:", "if False:"),
+    ("Persian joiner allowed", 'line = PERSIAN_JOINER.sub("", line)', "pass"),
+    ("Persian joiner stays narrow", 'line = PERSIAN_JOINER.sub("", line)', 'line = line.replace("\\u200c", "")'),
     ("empty corpus error", "    if not corpus:\n        raise SystemExit", "    if False:\n        raise SystemExit"),
 ]
 
