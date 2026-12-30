@@ -64,6 +64,23 @@ A failure is something you recover from, not something the tool learns from.
     It reaches a public repo only after Mazze signs off and disclosure is settled. Learned
     the hard way: on 2026-12-12 our notes on a third party's unauthenticated exec endpoint
     were merged into this public repo before its maintainer had been told.
+16. **The harness proves itself first.** A red or green check is evidence about the product
+    only after the harness has vouched for the run. Until then the verdict is INCONCLUSIVE.
+    - **Stamp it.** The build carries a run ID and a hash of its sources, and prints both.
+      A log whose stamp doesn't match this run is not read.
+    - **Isolate it.** Each run gets a fresh directory. No shared output file, no state from an
+      earlier run, no environment variable assumed to have arrived: echo the setting back.
+    - **Control it.** The unmodified subject passes through the same path first, and a planted
+      bug must turn the matching check red.
+    - **Name what can interfere.** Focus, another process, a person at the keyboard, missing
+      events, a timeout. Check each one during the run. If it happened, say INCONCLUSIVE.
+    - **Don't fix the product on an unvouched red.** A failure that arrives with a harness
+      change, or in several checks that share nothing, points at the harness first.
+    Learned in one Quire session, recorded 2026-12-30. A trial app that wasn't frontmost sent undo
+    to nobody and reported 7 product failures. Keystrokes sent without real events merged their
+    undo groups, and a replacement undo system was written, then deleted, to fix that. Three
+    variants ran with a setting that never reached the app, so all three were the same run.
+    `noclobber` kept an old log, which was read as the new result.
 
 ## Not the size that matters
 
