@@ -28,7 +28,8 @@ identifying attack patterns, and safe repair after forensics are complete.
 ## Quick Reference
 
 ```bash
-# 0. Evidence goes somewhere durable and private, never /tmp or a public repo
+# 0. Evidence goes somewhere durable and private, never /tmp or a public repo.
+#    Use an absolute path, and set it again in every new shell.
 EVIDENCE=~/path/to/private/case-$(date +%F); mkdir -p "$EVIDENCE"
 
 # 1. Detect corruption across multiple repos
@@ -43,9 +44,9 @@ cd /affected/repo && git ls-files --stage 2>/dev/null
 
 # 3. Compare staged index vs HEAD tree to detect replacements
 cd /affected/repo
-git ls-files --stage 2>/dev/null | awk '{print $2, $4}' | sort > "$EVIDENCE/staged.txt"
-git ls-tree -r HEAD 2>/dev/null | awk '{print $3, $4}' | sort > "$EVIDENCE/head.txt"
-diff "$EVIDENCE/staged.txt" "$EVIDENCE/head.txt"
+git ls-files --stage 2>/dev/null | awk '{print $2, $4}' | sort > "${EVIDENCE:?set it first, see step 0}/staged.txt"
+git ls-tree -r HEAD 2>/dev/null | awk '{print $3, $4}' | sort > "${EVIDENCE:?set it first, see step 0}/head.txt"
+diff "${EVIDENCE:?}/staged.txt" "${EVIDENCE:?}/head.txt"
 # Lines with < are staged but not in HEAD (additions/replacements)
 # Lines with > are in HEAD but not staged (deletions)
 
@@ -57,7 +58,7 @@ cd /repo/that/might/have/it && git cat-file -t "$BLOB_HASH" 2>/dev/null && git c
 git fsck --no-dangling 2>&1 | grep -i "badRefName\|DS_Store"
 find .git/refs -name ".DS_Store"  # remove these — they break ref parsing
 
-# 6. Repair index after forensics are complete
+# 6. Repair index, only after "Evidence Preservation" below printed PRESERVED for this repo
 git read-tree HEAD  # rebuilds index from HEAD tree; does NOT touch working tree files
 ```
 
@@ -132,21 +133,52 @@ gh api "repos/OWNER/REPO/activity?ref=refs/heads/BRANCH" \
 git reflog show --date=iso origin/BRANCH   # when this clone learned of it: "forced-update"
 ```
 
-**2. Whether content was lost.** `-` means the same patch is already upstream; `+` means it is not:
+**2. Whether content was lost.** List the local commits the remote no longer has:
 
 ```bash
 git fetch origin && git cherry -v origin/BRANCH BRANCH
+git log --oneline --merges origin/BRANCH..BRANCH
 ```
 
-All `-` and a clean tree: `git reset --keep origin/BRANCH` is safe. Any `+`: stop and read that commit.
+`+` means no equivalent patch is upstream: stop and read that commit. `-` means an equivalent patch
+appears in upstream *history*, which is weaker than it looks: it may have been reverted since. And
+`git cherry` skips merge commits, so conflict resolutions never show up; the second command lists them.
 
-**3. Everything else that account did.** `collector/remote-refs.mjs` in
-[git-forensics-agent](https://github.com/mazze93/git-forensics-agent) reads one actor's writes
-across your repos with GET requests only, and uploads nothing:
+So all `-` does not make a reset safe. This block checks the content itself: it merges the local
+branch into the remote one in memory (git 2.38+) and continues only if that adds nothing. It also
+requires `BRANCH` to be the branch you have checked out, because `git reset` moves whichever branch
+that is, and it keeps a backup branch:
 
 ```bash
-node collector/remote-refs.mjs collect --actor 'some-app[bot]' --owned --case "$EVIDENCE/github"
-node collector/remote-refs.mjs analyze --case "$EVIDENCE/github"
+(
+  set -eu
+  BRANCH=your-branch
+  local_ref="refs/heads/$BRANCH"; remote_ref="refs/remotes/origin/$BRANCH"
+  stop() { echo "STOP: $1. Nothing was moved." >&2; exit 1; }
+  [ "$(git symbolic-ref -q HEAD)" = "$local_ref" ] || stop "$BRANCH is not checked out here"
+  changes=$(git status --porcelain) || stop "git status failed"
+  [ -z "$changes" ] || stop "the working tree is not clean"
+  git fetch origin || stop "fetch failed"
+  want=$(git rev-parse --verify "$remote_ref^{tree}") || stop "no origin/$BRANCH"
+  merged=$(git merge-tree --write-tree "$remote_ref" "$local_ref") || stop "conflict, or merge-tree failed"
+  [ "$merged" = "$want" ] || stop "$BRANCH holds content origin/$BRANCH lacks"
+  git branch "backup/$BRANCH-$(date +%Y%m%d-%H%M%S)" "$local_ref"
+  git reset --keep "$remote_ref"
+)
+```
+
+On `STOP`, read the commits listed above and `git diff origin/BRANCH BRANCH` before moving anything.
+
+**3. Everything else that account did.** `collector/remote-refs.mjs` reads one actor's writes across
+your repos with GET requests only, and uploads nothing. **This plugin does not ship it**: clone
+[git-forensics-agent](https://github.com/mazze93/git-forensics-agent) outside the repo under
+investigation and give its absolute path, so a same-named file in that repo is never what runs:
+
+```bash
+AGENT=/absolute/path/to/git-forensics-agent
+EVIDENCE=/absolute/path/to/private/case-$(date +%F)
+node "${AGENT:?}/collector/remote-refs.mjs" collect --actor 'some-app[bot]' --owned --case "${EVIDENCE:?}/github"
+node "${AGENT:?}/collector/remote-refs.mjs" analyze --case "${EVIDENCE:?}/github"
 ```
 
 | Verdict | Meaning |
@@ -170,9 +202,29 @@ the bot's own: check the reviewer and the commit it approved before trusting `AP
 Before repairing any index:
 
 1. Record the missing blob hash(es) — they are the evidence
-2. Run `git ls-files --stage 2>/dev/null > "$EVIDENCE/forensic-index-$(basename "$PWD").txt"` for each repo
-3. Run `git fsck --no-dangling >> "$EVIDENCE/forensic-index-$(basename "$PWD").txt" 2>&1`
-4. Note shared hashes across repos and the correspondence between hash and filename
+2. From inside each repo, save the raw index, its listing and the fsck output. Set `EVIDENCE` here
+   even if you set it earlier; the block stops if anything could not be saved:
+
+```bash
+EVIDENCE=/absolute/path/to/private/case-$(date +%F)
+(
+  set -eu
+  mkdir -p "${EVIDENCE:?set it to a private case directory}"
+  cd "$(git rev-parse --show-toplevel)"
+  out="$EVIDENCE/forensic-index-$(basename "$PWD")"
+  [ ! -e "$out.index" ] && [ ! -e "$out.txt" ] || { echo "STOP: $out exists" >&2; exit 1; }
+  index=$(git rev-parse --git-path index)
+  cp "$index" "$out.index"
+  cmp "$index" "$out.index"
+  { git ls-files --stage 2>&1 || echo "ls-files exit $?"; } > "$out.txt"
+  { git fsck --no-dangling 2>&1 || echo "fsck exit $?"; } >> "$out.txt"
+  echo "PRESERVED: $out.index and $out.txt"
+)
+```
+
+3. Note shared hashes across repos and the correspondence between hash and filename
+
+**No `PRESERVED` line means no repair.** `git read-tree HEAD` discards the staged state for good.
 
 After preservation, repair with `git read-tree HEAD`. The missing objects remain missing
 (they were never written) — repair only replaces the corrupted index pointers.
