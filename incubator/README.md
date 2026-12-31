@@ -10,6 +10,7 @@ waits here. The storefront and the bootstrap do not read this directory.
 | Skill | State | Evidence |
 |---|---|---|
 | `backwalk` | Iteration 1 run and reviewed. **No measured benefit yet.** | `backwalk-workspace/iteration-1/` |
+| `ableton-live` | Built and tested offline (33 tests, mutants 24/24). Bridge also run for real in the harvest-moon sandbox. **Not yet run inside Live.** | private: `claude-plugins-private/research/ableton-live-workspace/` |
 | `harvest-moon` | Built and used once on a subject, once as a sweep. **Ranking probe INCONCLUSIVE** (8/25 ranked vs 1/5 control). | private: `claude-plugins-private/research/harvest-moon-workspace/` |
 | `anti-patterns` | Drafted. 2 of 6 iteration-1 runs landed; the rest hit a usage limit. | `anti-patterns-workspace/iteration-1/` |
 
