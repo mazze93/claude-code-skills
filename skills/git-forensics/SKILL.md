@@ -1,9 +1,9 @@
 ---
 name: git-forensics
-description: Use when git repos show "fatal: unable to read <hash>", when investigating unauthorized git index modifications, when detecting staged file replacements across repos, or when correlating cross-repo git damage from a potential intrusion. Distinct from normal git debugging — this skill is for adversarial git manipulation scenarios.
+description: Use when git repos show "fatal: unable to read <hash>", when investigating unauthorized git index modifications, when detecting staged file replacements across repos, when correlating cross-repo git damage from a potential intrusion, or when a bot or GitHub App force-pushed, merged or pushed to your remote branches (a local branch is suddenly "ahead N, behind M" and you did not rewrite it). Distinct from normal git debugging — this skill is for adversarial git manipulation scenarios.
 ---
 
-# Git Forensics — Index Corruption and Staged Replacement Detection
+# Git Forensics — Index Corruption, Staged Replacement and Remote Ref Rewrites
 
 ## Overview
 
@@ -22,10 +22,15 @@ identifying attack patterns, and safe repair after forensics are complete.
 - Suspicion of unauthorized process access to `~/Code/` or equivalent
 - Multiple repos showing the same failure pattern simultaneously
 - Staged content doesn't match what you expect to have staged
+- A branch reads "ahead N, behind M" and nobody on this machine rewrote it
+- A bot or GitHub App you no longer use still has write access
 
 ## Quick Reference
 
 ```bash
+# 0. Evidence goes somewhere durable and private, never /tmp or a public repo
+EVIDENCE=~/path/to/private/case-$(date +%F); mkdir -p "$EVIDENCE"
+
 # 1. Detect corruption across multiple repos
 for repo in /path/to/repo1 /path/to/repo2; do
   result=$(cd "$repo" && git status --short 2>&1 | head -1)
@@ -38,9 +43,9 @@ cd /affected/repo && git ls-files --stage 2>/dev/null
 
 # 3. Compare staged index vs HEAD tree to detect replacements
 cd /affected/repo
-git ls-files --stage 2>/dev/null | awk '{print $2, $4}' | sort > /tmp/staged.txt
-git ls-tree -r HEAD 2>/dev/null | awk '{print $3, $4}' | sort > /tmp/head.txt
-diff /tmp/staged.txt /tmp/head.txt
+git ls-files --stage 2>/dev/null | awk '{print $2, $4}' | sort > "$EVIDENCE/staged.txt"
+git ls-tree -r HEAD 2>/dev/null | awk '{print $3, $4}' | sort > "$EVIDENCE/head.txt"
+diff "$EVIDENCE/staged.txt" "$EVIDENCE/head.txt"
 # Lines with < are staged but not in HEAD (additions/replacements)
 # Lines with > are in HEAD but not staged (deletions)
 
@@ -111,13 +116,62 @@ operate under the wrong project context — a semantic attack on AI governance r
 a code attack. Check: does the staged CLAUDE.md match HEAD? Does it match another project's
 CLAUDE.md? Does the content differ from what you expect?
 
+## Variant: Remote Refs Rewritten by a Bot or App
+
+Everything above reads the local index. A GitHub App with write access never touches it: it
+rewrites the branch on GitHub, and the only local symptom is "ahead N, behind M". Local commits
+that were already pushed then look unpushed. **Do not push or force-push to "fix" it** until you
+know which side holds the content.
+
+**1. Who moved the ref.** `git log` cannot say. The committer name is a claim; GitHub's activity
+log records the authenticated actor and the before/after commits:
+
+```bash
+gh api "repos/OWNER/REPO/activity?ref=refs/heads/BRANCH" \
+  --jq '.[] | "\(.timestamp) \(.activity_type) \(.actor.login) \(.before[0:7])->\(.after[0:7])"'
+git reflog show --date=iso origin/BRANCH   # when this clone learned of it: "forced-update"
+```
+
+**2. Whether content was lost.** `-` means the same patch is already upstream; `+` means it is not:
+
+```bash
+git fetch origin && git cherry -v origin/BRANCH BRANCH
+```
+
+All `-` and a clean tree: `git reset --keep origin/BRANCH` is safe. Any `+`: stop and read that commit.
+
+**3. Everything else that account did.** `collector/remote-refs.mjs` in
+[git-forensics-agent](https://github.com/mazze93/git-forensics-agent) reads one actor's writes
+across your repos with GET requests only, and uploads nothing:
+
+```bash
+node collector/remote-refs.mjs collect --actor 'some-app[bot]' --owned --case "$EVIDENCE/github"
+node collector/remote-refs.mjs analyze --case "$EVIDENCE/github"
+```
+
+| Verdict | Meaning |
+|---|---|
+| `EQUIVALENT_REWRITE` | Force-push kept every commit's changes; only the IDs moved |
+| `CONTENT_LOST_OR_CHANGED` | A dropped commit has no match. Recover it from a clone or reflog first |
+| `CONTENT_INTRODUCED` | Commits appeared that are not on the default branch. Read them |
+| `MATCHES_PR` / `MERGE_DIFFERS_FROM_PR` | Whether the merge commit equals the PR that was reviewed |
+| `INCONCLUSIVE` | Could not compare. Not clean |
+
+**4. Revoke, in this order.** Collect evidence, then uninstall the App
+(`github.com/settings/installations`), then revoke its OAuth grant (`github.com/settings/applications`).
+Removing the desktop app does neither. Activity dated after a "containment" step means that step
+missed the credential that was in use.
+
+**What this cannot show:** who prompted the bot, or what it read. An approval on a PR may also be
+the bot's own: check the reviewer and the commit it approved before trusting `APPROVED`.
+
 ## Evidence Preservation
 
 Before repairing any index:
 
 1. Record the missing blob hash(es) — they are the evidence
-2. Run `git ls-files --stage 2>/dev/null > /tmp/forensic-index-$(basename $PWD).txt` for each repo
-3. Run `git fsck --no-dangling 2>&1 >> /tmp/forensic-index-$(basename $PWD).txt`
+2. Run `git ls-files --stage 2>/dev/null > "$EVIDENCE/forensic-index-$(basename "$PWD").txt"` for each repo
+3. Run `git fsck --no-dangling >> "$EVIDENCE/forensic-index-$(basename "$PWD").txt" 2>&1`
 4. Note shared hashes across repos and the correspondence between hash and filename
 
 After preservation, repair with `git read-tree HEAD`. The missing objects remain missing
@@ -138,6 +192,8 @@ After preservation, repair with `git read-tree HEAD`. The missing objects remain
 | Removing `.DS_Store` from `.git/refs/` without checking fsck first | Fix the symptom; may miss deeper corruption |
 | Assuming clean `git log` means clean repo | Index and working tree are separate from commit history |
 | Repairing index before recording staged content | Loses the only artifact showing what was staged |
+| Force-pushing a branch that is "ahead N, behind M" | Overwrites the remote side before you know what it holds |
+| Uninstalling the desktop app and calling it contained | The GitHub App keeps its write access |
 | Checking only the affected repo | Cross-repo correlation requires checking all repos in the workspace |
 
 ## Origin: Validated Against 2026-05-20 Incident
