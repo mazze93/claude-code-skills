@@ -43,6 +43,7 @@ STUCK_LABEL = {
     StuckType.BLOCKED_ON_CONFLICT: "CONFLICT",
     StuckType.ABANDONED:           "ABANDONED",
     StuckType.READY_TO_MERGE:      "READY",
+    StuckType.DRAFT:               "DRAFT",
     StuckType.HEALTHY:             "OK",
 }
 

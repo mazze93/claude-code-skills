@@ -35,31 +35,17 @@ fi
 
 print -u2 "[pr-triage] Discovering mazze93 repos with open PRs..."
 
-# Fetch all repos for the mazze93 account (limit 200 covers most cases)
-ALL_REPOS=$(gh repo list mazze93 --limit 200 --json nameWithOwner --jq '.[].nameWithOwner' 2>/dev/null)
+# One search instead of a call per repo. A failed search stops here (set -e)
+# rather than passing for "no open PRs". Archived repos are read-only: skipped.
+FOUND=$(gh search prs --owner mazze93 --state open --archived=false --limit 1000 \
+  --json repository --jq '[.[].repository.nameWithOwner] | unique | .[] | @json')
 
-if [[ -z "$ALL_REPOS" ]]; then
-  print -u2 "[pr-triage] No repos found for mazze93. Check: gh auth status"
-  exit 1
-fi
-
-REPO_COUNT=$(echo "$ALL_REPOS" | wc -l | tr -d ' ')
-print -u2 "[pr-triage] Found ${REPO_COUNT} repos. Checking for open PRs..."
-
-# Filter to only repos that have at least one open PR (parallel, silent errors)
-REPOS_WITH_PRS=()
-while IFS= read -r repo; do
-  count=$(gh pr list --repo "$repo" --state open --limit 1 --json number --jq 'length' 2>/dev/null || echo 0)
-  if [[ "$count" -gt 0 ]]; then
-    REPOS_WITH_PRS+=("\"$repo\"")
-  fi
-done <<< "$ALL_REPOS"
-
-if [[ ${#REPOS_WITH_PRS[@]} -eq 0 ]]; then
+if [[ -z "$FOUND" ]]; then
   print -u2 "[pr-triage] No open PRs found across any mazze93 repos."
   exit 0
 fi
 
+REPOS_WITH_PRS=("${(@f)FOUND}")
 print -u2 "[pr-triage] ${#REPOS_WITH_PRS[@]} repo(s) have open PRs."
 
 # ── Build temp config ────────────────────────────────────────────────────────

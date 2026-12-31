@@ -20,7 +20,7 @@ skills/pr-triage/run-pr-triage.sh --output report.md    # write to a file instea
 
 Requires `gh` (authenticated) and `python3` on PATH — both are checked up front and the script fails fast with an install/auth hint if either is missing.
 
-`run-pr-triage.sh` auto-discovers repos: it lists every repo under `mazze93`, keeps only the ones with open PRs, and builds a temp config on the fly — no setup needed for the common case. To scope a run to specific repos instead, invoke the Python entry point directly with your own config:
+`run-pr-triage.sh` auto-discovers repos: one search finds every unarchived `mazze93` repo with an open PR, and it builds a temp config on the fly — no setup needed for the common case. To scope a run to specific repos instead, invoke the Python entry point directly with your own config:
 
 ```bash
 PYTHONPATH=skills/pr-triage python3 skills/pr-triage/pr_triage.py --config path/to/config.json --render terminal
@@ -40,16 +40,17 @@ Config JSON shape (`repos` is the only required field):
 
 ## Classification taxonomy
 
-Every PR gets exactly one `StuckType` (see `classify.py` for the precedence order — conflict and CI blockers are checked before review state):
+Every PR gets exactly one `StuckType` (see `classify.py` for the precedence order — specific blockers come first, and age is only used when nothing more specific applies):
 
 | StuckType | Meaning | Who acts |
 |---|---|---|
-| `ABANDONED` | No activity for `abandon_days` (default 5) | unclear — triage ownership first |
 | `BLOCKED_ON_CONFLICT` | Merge conflicts | author (rebase) |
 | `BLOCKED_ON_CI` | Failing checks | author (investigate) |
 | `BLOCKED_ON_AUTHOR` | Changes requested, no new commits since | author |
 | `BLOCKED_ON_REVIEWER` | Awaiting review past `reviewer_response_hours` (default 48h) | reviewer (ping) |
-| `READY_TO_MERGE` | Approved, CI green, no conflicts | nobody — merge it |
+| `READY_TO_MERGE` | No conflicts, and either approved, or CI green where no review is required | author — merge it |
+| `ABANDONED` | None of the above, and no activity for `abandon_days` (default 5) | unclear — triage ownership first |
+| `DRAFT` | Draft with recent activity | nobody |
 | `HEALTHY` | Active, no blockers yet | nobody |
 
 Severity (`HIGH`/`MEDIUM`) escalates once a PR has been stuck past `staleness_warning_days` (default 3). The terminal report's "Needs Action" section surfaces `HIGH`-severity PRs first.

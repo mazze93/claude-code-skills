@@ -22,6 +22,7 @@ class StuckType(Enum):
     BLOCKED_ON_AUTHOR  = "BLOCKED_ON_AUTHOR"   # Changes requested — author must address
     BLOCKED_ON_REVIEWER = "BLOCKED_ON_REVIEWER" # Awaiting review too long — ping reviewers
     READY_TO_MERGE     = "READY_TO_MERGE"      # Approved + CI passing + no conflicts
+    DRAFT              = "DRAFT"               # Draft with recent activity
     HEALTHY            = "HEALTHY"             # Active, no blockers
 
 
@@ -57,6 +58,7 @@ class PRData:
     review_decision: Optional[str]   # APPROVED | CHANGES_REQUESTED | REVIEW_REQUIRED | None
     ci_status:       Optional[str]   # SUCCESS | FAILURE | PENDING | None (no CI configured)
     mergeable:       str             # MERGEABLE | CONFLICTING | UNKNOWN
+    is_draft:        bool = False
 
 
 @dataclass(frozen=True)
@@ -104,18 +106,13 @@ def classify(pr: PRData, config: TriageConfig = TriageConfig()) -> PRClassificat
     def result(stuck_type: StuckType, actor: ActorType, message: str, severity: Severity) -> PRClassification:
         return PRClassification(pr, stuck_type, actor, message, severity, stale)
 
-    # 1. ABANDONED — overrides everything. If nothing has happened in N days,
-    #    the classification of why is less important than the fact that it's adrift.
-    if stale >= config.abandon_days:
-        return result(
-            StuckType.ABANDONED, ActorType.UNKNOWN,
-            f"No activity for {stale:.0f}d — determine ownership and intent",
-            Severity.HIGH,
-        )
+    # 1. DRAFT — not asking for review or merge yet, so nothing blocks it.
+    if pr.is_draft and stale < config.abandon_days:
+        return result(StuckType.DRAFT, ActorType.NONE, "Draft in progress", Severity.NONE)
 
     # 2. BLOCKED_ON_CONFLICT — merge conflicts block all review and CI work.
     #    Author must rebase before reviewers can meaningfully engage.
-    if pr.mergeable == "CONFLICTING":
+    if not pr.is_draft and pr.mergeable == "CONFLICTING":
         severity = Severity.HIGH if stale >= config.staleness_warning_days else Severity.MEDIUM
         return result(
             StuckType.BLOCKED_ON_CONFLICT, ActorType.AUTHOR,
@@ -124,7 +121,7 @@ def classify(pr: PRData, config: TriageConfig = TriageConfig()) -> PRClassificat
         )
 
     # 3. BLOCKED_ON_CI — failing checks block mergeability regardless of review state.
-    if pr.ci_status in ("FAILURE", "ERROR"):
+    if not pr.is_draft and pr.ci_status in ("FAILURE", "ERROR"):
         severity = Severity.HIGH if stale >= config.staleness_warning_days else Severity.MEDIUM
         return result(
             StuckType.BLOCKED_ON_CI, ActorType.AUTHOR,
@@ -134,7 +131,7 @@ def classify(pr: PRData, config: TriageConfig = TriageConfig()) -> PRClassificat
 
     # 4. BLOCKED_ON_AUTHOR — changes were requested but no new commits since.
     #    updatedAt as proxy: if updated_at is recent, the author may have just responded.
-    if pr.review_decision == "CHANGES_REQUESTED":
+    if not pr.is_draft and pr.review_decision == "CHANGES_REQUESTED":
         severity = Severity.HIGH if stale >= config.staleness_warning_days else Severity.MEDIUM
         return result(
             StuckType.BLOCKED_ON_AUTHOR, ActorType.AUTHOR,
@@ -145,7 +142,7 @@ def classify(pr: PRData, config: TriageConfig = TriageConfig()) -> PRClassificat
     # 5. BLOCKED_ON_REVIEWER — review was requested but no response within threshold.
     #    We only flag this if staleness exceeds the threshold — a fresh review request
     #    is not yet blocked.
-    if pr.review_decision == "REVIEW_REQUIRED":
+    if not pr.is_draft and pr.review_decision == "REVIEW_REQUIRED":
         hours_waiting = stale * 24
         if hours_waiting >= config.reviewer_response_hours:
             severity = Severity.HIGH if hours_waiting >= config.reviewer_response_hours * 2 else Severity.MEDIUM
@@ -155,20 +152,29 @@ def classify(pr: PRData, config: TriageConfig = TriageConfig()) -> PRClassificat
                 severity,
             )
 
-    # 6. READY_TO_MERGE — all green. The only reason it's not merged is that nobody
-    #    has pressed the button. This surfaces as actionable in the output.
-    if (
-        pr.review_decision == "APPROVED"
-        and pr.ci_status in ("SUCCESS", None)
-        and pr.mergeable != "CONFLICTING"
-    ):
+    # 6. READY_TO_MERGE — nobody has pressed the button. Approval counts, and so
+    #    does green CI where the repo requires no review.
+    approved = pr.review_decision == "APPROVED" and pr.ci_status in ("SUCCESS", None)
+    unreviewed_green = (
+        not pr.review_decision and pr.ci_status == "SUCCESS" and pr.mergeable == "MERGEABLE"
+    )
+    if not pr.is_draft and (approved or unreviewed_green):
         return result(
             StuckType.READY_TO_MERGE, ActorType.AUTHOR,
-            f"Approved + CI passing — @{pr.author} to merge",
-            Severity.NONE,
+            f"{'Approved' if approved else 'No review required'}, CI not failing — @{pr.author} to merge",
+            Severity.MEDIUM if stale >= config.staleness_warning_days else Severity.NONE,
         )
 
-    # 7. HEALTHY — active, no blockers, normal flow.
+    # 7. ABANDONED — quiet for N days with no more specific reason. Checked late
+    #    on purpose: age must not hide a conflict, a red check or a ready PR.
+    if stale >= config.abandon_days:
+        return result(
+            StuckType.ABANDONED, ActorType.UNKNOWN,
+            f"{'Draft, no' if pr.is_draft else 'No'} activity for {stale:.0f}d — determine ownership and intent",
+            Severity.HIGH,
+        )
+
+    # 8. HEALTHY — active, no blockers, normal flow.
     return result(
         StuckType.HEALTHY, ActorType.NONE,
         "Active, no blockers",

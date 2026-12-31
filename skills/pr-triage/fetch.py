@@ -101,9 +101,10 @@ def _parse_pr(raw: dict, repo: str) -> PRData:
         repo            = repo,
         created_at      = datetime.fromisoformat(raw["createdAt"].replace("Z", "+00:00")),
         updated_at      = datetime.fromisoformat(raw["updatedAt"].replace("Z", "+00:00")),
-        review_decision = raw.get("reviewDecision"),
+        review_decision = raw.get("reviewDecision") or None,
         ci_status       = _aggregate_ci(raw.get("statusCheckRollup") or []),
         mergeable       = raw.get("mergeable", "UNKNOWN"),
+        is_draft        = raw.get("isDraft", False),
     )
 
 
@@ -111,7 +112,7 @@ def _parse_pr(raw: dict, repo: str) -> PRData:
 
 
 def _fetch_repo(repo: str) -> tuple[str, list[PRData] | Exception]:
-    """Fetch all open non-draft PRs for a single repo. Returns (repo, result)."""
+    """Fetch all open PRs, drafts included, for a single repo. Returns (repo, result)."""
     try:
         result = subprocess.run(
             [
@@ -131,11 +132,7 @@ def _fetch_repo(repo: str) -> tuple[str, list[PRData] | Exception]:
             return repo, Exception(f"gh error: {msg}")
 
         prs_raw = json.loads(result.stdout)
-        prs = [
-            _parse_pr(pr, repo)
-            for pr in prs_raw
-            if not pr.get("isDraft", False)
-        ]
+        prs = [_parse_pr(pr, repo) for pr in prs_raw]
         return repo, prs
 
     except subprocess.TimeoutExpired:
