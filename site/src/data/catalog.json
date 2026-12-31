@@ -240,8 +240,8 @@
         {
           "name": "git-forensics",
           "plugin": "workspace",
-          "description": "Use when git repos show \"fatal: unable to read <hash>\", when investigating unauthorized git index modifications, when detecting staged file replacements across repos, or when correlating cross-repo git damage from a potential intrusion. Distinct from normal git debugging \u2014 this skill is for adversarial git manipulation scenarios.",
-          "summary": "Use when git repos show \"fatal: unable to read <hash>\", when investigating unauthorized git index modifications, when detecting staged file replacements across repos, or when correlating cross-repo gi",
+          "description": "Use when git repos show \"fatal: unable to read <hash>\", when investigating unauthorized git index modifications, when detecting staged file replacements across repos, when correlating cross-repo git damage from a potential intrusion, or when a bot or GitHub App force-pushed, merged or pushed to your remote branches (a local branch is suddenly \"ahead N, behind M\" and you did not rewrite it). Distinct from normal git debugging \u2014 this skill is for adversarial git manipulation scenarios.",
+          "summary": "Use when git repos show \"fatal: unable to read <hash>\", when investigating unauthorized git index modifications, when detecting staged file replacements across repos, when correlating cross-repo git d",
           "added": "2026-05-23T17:04:07-04:00"
         },
         {
